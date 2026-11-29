@@ -13,6 +13,7 @@ The web edition of Cosmo Media Player Pro (no media buttons, installs with one c
 
 ## Changes
 
+- **App Edition 1.3.0** – new tabbed settings panel beside the card (the same as in the Workshop version), six background styles (Silk, Aurora, Bloom, Waves, Nebula, Gradient), color palettes, brightness / saturation / contrast / vignette / grain, particle amount and speed, glass opacity, frame rate limit
 - **App Edition 1.2.0** – animated character (wind, nod to the beat, blink, beat light, headphone equalizer) over the silk or your own background image, online track info panel and HD covers (iTunes / Deezer), analyzer layouts, spectrum styles, compact player; settings panel opens on the right
 - **App Edition 1.1.1** – follows Wallpaper Engine's pause rules (stops drawing while paused)
 - **App Edition 1.1.0** – background image, clock options, new analyzer readouts, update notice

@@ -5,6 +5,7 @@
 <title>Cosmo Media Player Pro</title>
 <!-- App edition: js/bridge.js is injected by CosmoPlayer.exe before these scripts run. -->
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
   <canvas id="bg"></canvas>
@@ -38,6 +39,7 @@
         </div>
 
         <div class="info-btn" id="infoBtn"><span>i</span></div>
+        <div class="gear-btn" id="gearBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3.22 3.22"/><circle cx="12" cy="12" r="5.3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>
 
         <div class="info">
           <div class="status">
@@ -60,7 +62,6 @@
             <button data-cmd="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM20 5v14L9.5 12z"/></svg></button>
             <button data-cmd="playpause" class="pp" aria-label="Play or pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 4.5v15l12-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
             <button data-cmd="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.2zM4 5v14l10.5-7z"/></svg></button>
-            <button data-ui="settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.3 7.3 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.3 7.3 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z"/></svg></button>
           </div>
         </div>
       </div>

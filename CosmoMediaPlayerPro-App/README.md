@@ -10,9 +10,15 @@ The Workshop version of Cosmo Media Player Pro is a *web* wallpaper, and Wallpap
 
 - **Play / pause, next and previous buttons** that control the current player (Apple Music, Spotify, browsers – anything that shows up in the Windows media overlay)
 - **Real audio capture** from your output device: true frequency bands, plus the device name, sample rate and bit depth in the analyzer panel
-- **Settings panel inside the wallpaper** (gear button on the card): background, colors, size and position, analyzer, lyrics, clock, and language (Auto / English / 한국어 / 中文)
+- **Background picture chooser** in the settings panel (the Workshop version picks the picture in Wallpaper Engine's option list) and an **update notice** when a newer release is out
 
-Everything else is the same as the Workshop version, feature for feature: album-color silk background, glass card with vinyl deck, analyzer panel (stereo spectrum, spectrogram, loudness, tempo), karaoke-style synced lyrics, clock, online track info and the animated character.
+Everything else is the same as the Workshop version, feature for feature: album-color animated backgrounds in six styles, glass card with vinyl deck, analyzer panel (stereo spectrum, spectrogram, loudness, tempo), karaoke-style synced lyrics, clock, online track info, the animated character, and the settings panel on the wallpaper itself (gear button on the card; Auto / English / 한국어 / 中文).
+
+## New in 1.3.0
+
+- **New settings panel**, the same as in the Workshop version. It opens beside the card from the gear at the card's top right corner (the "i" button now sits to its left) and every change shows at once. Tabs: Background, Character, Player, Analyzer, Lyrics, Clock, General. Sliders have − / + buttons for fine steps; there is a reset for a single option, for a tab and for everything. Settings saved by earlier versions are kept.
+- **Background styles**: Silk, Aurora, Bloom, Waves, Nebula, Gradient – with colors from the album, from nine preset palettes or from a hue you pick; pattern size and direction; brightness, saturation, contrast, vignette and film grain; particle amount and speed.
+- **More settings**: glass opacity of the card, date on/off for the clock, frame rate limit, panel size.
 
 ## New in 1.2.0
 
@@ -41,7 +47,7 @@ To update, close the wallpaper in Wallpaper Engine, replace the folder's content
 ## Using it
 
 - Click the buttons on the card right on the desktop.
-- The **gear** button opens the settings panel. Settings are saved automatically.
+- The **gear** at the top right of the card opens the settings panel beside it; a click on the empty desktop closes it. Settings are saved automatically.
 - The previous-track button is greyed out whenever the player itself has no previous track (for example Apple Music stations).
 - The wallpaper follows Wallpaper Engine's pause rules (full-screen applications and so on).
 

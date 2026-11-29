@@ -61,39 +61,37 @@
 
   /* Pointer reports from the host program. A wallpaper lies under the desktop icons and
    * gets no mouse input from Windows, so the host watches the mouse and tells us where it
-   * is (fractions of the page) and when it is pressed or clicked. */
-  var hot = null, drag = null;
+   * is (fractions of the page) and when it is pressed or clicked. They are turned into
+   * ordinary mouse events on the element under the pointer, so everything on the page - the
+   * media buttons, the settings panel, the buttons on the card - works as with a real mouse.
+   * :hover and :active never happen this way: the element gets the classes hover / press. */
+  var hot = null;
   function setHot(b, pressed) {
     if (hot && hot !== b) hot.classList.remove('hover', 'press');
     hot = b;
     if (hot) { hot.classList.add('hover'); hot.classList.toggle('press', !!pressed); }
   }
+  function fire(el, name, x, y) {
+    el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 }));
+  }
   /* type: 'move' | 'down' | 'up' (release after a drag) | 'click' (press and release in place) | 'leave' */
   window.__cosmoPointer = function (fx, fy, type) {
-    if (type === 'leave') { setHot(null); drag = null; return; }
+    if (type === 'leave') {
+      setHot(null);
+      fire(document.body, 'mouseup', -1, -1);               // ends a slider drag or a held step button
+      document.dispatchEvent(new MouseEvent('mouseleave'));
+      return;
+    }
     var x = fx * window.innerWidth, y = fy * window.innerHeight;
-    // Lets the background react to the pointer, as it does with a real mouse.
-    window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y }));
-    if (drag) {
-      drag(x, y);
-      if (type === 'up' || type === 'click') drag = null;
-      return;
-    }
-    var el = document.elementFromPoint(x, y);
-    var b = el && el.closest ? el.closest('[data-cmd],[data-ui]') : null;
-    if (b && b.disabled) b = null;
-    setHot(b, type === 'down');
-    if (!b) {
-      // Not a button: the page still hears the click (the track info panel opens with the "i" on the
-      // card and closes with a click on the card, both found by position).
-      if (type === 'click') window.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y }));
-      return;
-    }
-    if (type === 'down' && b.hasAttribute('data-slider') && window.cosmoSliderDrag) drag = window.cosmoSliderDrag(b, x);
-    if (type === 'click') {
-      if (b.hasAttribute('data-cmd')) window.cosmoMedia(b.getAttribute('data-cmd'));
-      else b.click();
-    }
+    var el = document.elementFromPoint(x, y) || document.body;
+    var b = el.closest ? el.closest('button,[data-cmd],.st-track') : null;
+    if (b && b.disabled) { b = null; el = document.body; }  // a disabled button takes no input
+    fire(el, 'mousemove', x, y);
+    if (type === 'move') { setHot(b, hot === b && b && b.classList.contains('press')); return; }
+    if (type === 'down') { setHot(b, true); fire(el, 'mousedown', x, y); return; }
+    setHot(b, false);
+    fire(el, 'mouseup', x, y);
+    if (type === 'click') fire(el, 'click', x, y);
   };
 
   /* Tell the host where the clickable things are (as fractions of the page), so that it
@@ -103,8 +101,8 @@
   function reportHits() {
     var w = window.innerWidth, h = window.innerHeight, out = [];
     if (!w || !h) return;
-    var panel = document.querySelector('.settings.open');
-    var list = Array.prototype.slice.call(document.querySelectorAll('[data-cmd]:not([disabled]),.controls [data-ui],#infoBtn.ready'));
+    var panel = document.querySelector('#settings.open');
+    var list = Array.prototype.slice.call(document.querySelectorAll('[data-cmd]:not([disabled]),#infoBtn.ready,#gearBtn'));
     if (panel) list.push(panel);
     list.forEach(function (e) {
       var r = e.getBoundingClientRect();

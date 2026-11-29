@@ -637,55 +637,6 @@ body.app .controls {
 .controls button.press { transform: scale(.9); }
 .controls button.pp.hover { background: rgb(var(--fg)); }
 
-/* ───────── App edition: settings panel ───────── */
-.controls .gear { margin-left: auto; background: transparent; opacity: .55; }
-.controls .gear.hover, .controls .gear:hover { opacity: 1; }
-
-.settings {
-  position: fixed;
-  right: 3vh;   /* opens on the right side of the screen */
-  top: 50%;
-  width: 92vh;
-  max-width: calc(100vw - 6vh);
-  transform: translateY(-50%) translateX(4vh);
-  padding: 2vh 2.2vh 1.6vh;
-  border-radius: 2.2vh;
-  font-size: 1.45vh;
-  color: rgb(var(--fg));
-  background: rgba(var(--glass), .62);
-  -webkit-backdrop-filter: blur(4vh) saturate(1.4);
-  backdrop-filter: blur(4vh) saturate(1.4);
-  box-shadow: 0 2vh 6vh rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(var(--fg), .12);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
-  z-index: 50;
-}
-.settings.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%); transition-delay: 0s; }
-.st-head { display: flex; align-items: center; gap: 1vh; margin-bottom: 1.2vh; font-size: 1.9vh; font-weight: 650; }
-.st-head span { flex: 1; }
-.st-text { border: 0; cursor: pointer; font: inherit; font-size: 1.35vh; font-weight: 600; color: inherit; padding: .5vh 1.1vh; border-radius: 1vh; background: rgba(var(--fg), .1); }
-.st-text.hover, .st-text:hover { background: rgba(var(--fg), .22); }
-.st-row { display: flex; align-items: center; gap: 1.2vh; height: 2.85vh; transition: opacity .2s ease; }
-.st-row.off { opacity: .35; }
-.st-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(var(--fg), .82); }
-.st-val { width: 5.5vh; text-align: right; font-variant-numeric: tabular-nums; color: rgba(var(--fg), .6); }
-.st-toggle { border: 0; padding: 0; cursor: pointer; width: 4.2vh; height: 2.3vh; border-radius: 2vh; background: rgba(var(--fg), .16); position: relative; transition: background .15s ease; }
-.st-toggle i { position: absolute; left: .3vh; top: .3vh; width: 1.7vh; height: 1.7vh; border-radius: 50%; background: rgba(var(--fg), .75); transition: transform .15s ease, background .15s ease; }
-.st-toggle.on { background: rgba(var(--fg), .8); }
-.st-toggle.on i { transform: translateX(1.9vh); background: rgb(var(--glass)); }
-.st-toggle.hover { box-shadow: 0 0 0 .25vh rgba(var(--fg), .2); }
-.st-seg { display: flex; gap: .4vh; }
-.st-seg button { border: 0; cursor: pointer; font: inherit; font-size: 1.3vh; color: inherit; padding: .45vh 1vh; border-radius: 1vh; background: rgba(var(--fg), .08); }
-.st-seg button.hover, .st-seg button:hover { background: rgba(var(--fg), .2); }
-.st-seg button.on { background: rgba(var(--fg), .85); color: rgb(var(--glass)); }
-.st-track { width: 17vh; height: 2.3vh; cursor: pointer; position: relative; --v: 0; }
-.st-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .5vh; margin-top: -.25vh; border-radius: 1vh;
-  background: linear-gradient(90deg, rgba(var(--fg), .8) calc(var(--v) * 100%), rgba(var(--fg), .16) calc(var(--v) * 100%)); }
-.st-track i { position: absolute; top: 50%; left: calc(var(--v) * (100% - 1.5vh)); width: 1.5vh; height: 1.5vh; margin-top: -.75vh; border-radius: 50%; background: rgb(var(--fg)); transition: transform .1s ease; }
-.st-track.hover i { transform: scale(1.25); }
-
 /* ───────── Custom background image ───────── */
 #bgImage {
   --dim: .25;
@@ -709,8 +660,6 @@ body.has-bgimage:not(.clock-glass) #clock { --fg: 246, 247, 250; text-shadow: 0 
 body.hide-paused .player.is-paused { opacity: 0; }
 body.hide-paused .player.is-paused ~ .analyzer { opacity: 0; }
 
-/* Settings panel: file row */
-.st-file { display: flex; gap: .4vh; }
 
 /* ───────── Clock options ───────── */
 #clock.align-left { text-align: left; }
@@ -913,15 +862,6 @@ body.info-open .info-btn.ready.hover span { color: rgb(var(--glass)); }
 /* The hide options cover the lyrics too. */
 body.hide-idle.media-idle #lyrics.on,
 body.hide-paused.media-paused #lyrics.on { opacity: 0; }
-
-/* Two columns of options; a row never splits across them. */
-.st-list { column-count: 2; column-gap: 4vh; }
-.st-list .st-row { break-inside: avoid; }
-
-/* Update notice */
-.controls .gear.has-update { opacity: 1; position: relative; }
-.controls .gear.has-update::after { content: ""; position: absolute; right: 12%; top: 12%; width: 22%; height: 22%; border-radius: 50%; background: #ff4d3d; }
-.st-update { background: rgb(var(--accent)); color: rgb(var(--glass)); }
 
 /* ───────── Character ───────── */
 /* In front of the silk or of the user's own background picture, behind everything else. */

@@ -14,8 +14,9 @@
   var CALM = { bass: 0, mid: 0, high: 0, energy: 0 };
 
   var CLOSEUP = PREVIEW && /[?&]preview=2/.test(location.search); // card + lyrics only
-  var TOGGLE = PREVIEW && /[?&]preview=3/.test(location.search);  // close-up; analyzer opens and closes
-  var KEEP = PREVIEW && /[?&]preview=4/.test(location.search);    // app edition close-up: media buttons, analyzer stays
+  var TOGGLE = PREVIEW && /[?&]preview=3/.test(location.search);
+  var DIRECTOR = !IN_WE && /[?&]director/.test(location.search);   // a recording script drives the page
+  var KEEP = PREVIEW && /[?&]preview=4/.test(location.search);    // close-up, analyzer panel stays (the published thumbnail)  // close-up; analyzer opens and closes
   var STRINGS = {
     en: { playing: 'Now playing', paused: 'Paused', idle: 'Idle', nothing: 'Nothing playing',
           info: 'Track info', date: 'Released', genre: 'Genre', track: 'Track', type: 'Type', label: 'Label',
@@ -33,23 +34,53 @@
           loading: '查找中…', notfound: '未在音乐曲库中找到', off: '在线曲目信息已关闭',
           types: { album: '专辑', single: '单曲', ep: 'EP', compile: '合辑' } }
   };
-  /* 'auto' follows the Windows display language; anything not listed falls back to English. */
+  /* 'auto' follows the system language; anything not listed falls back to English. */
   function resolveLang(l) {
     if (l === 'en' || l === 'ko' || l === 'zh') return l;
     var n = PREVIEW ? 'en' : (navigator.language || '').toLowerCase();
     return n.indexOf('ko') === 0 ? 'ko' : n.indexOf('zh') === 0 ? 'zh' : 'en';
   }
-  var T = STRINGS[resolveLang('auto')];
+  var T = STRINGS[resolveLang('auto')], curLang = resolveLang('auto');
 
   var settings = {
     mood: 'auto', intensity: 1, speed: 1, react: 1, mouse: false,
     particles: true, clock24: true, fps: 0, autogain: true, idleDark: true,
-    trackInfo: true, hdCover: true
+    trackInfo: true, hdCover: true,
+    // Background look (in-page settings panel)
+    bgStyle: 'silk', bgScale: 1, bgAngle: 0, bright: 1, sat: 1, contrast: 1, vig: 0.22,
+    bgPalette: 'album', bgHue: 220, dustAmount: 1, dustSpeed: 1, glassA: 1, fpsCap: 0
   };
 
   /* ───────── Palette / theme ───────── */
   var P = window.Palette;
   var rawPalette = P.DEFAULT;
+
+  /* Fixed palettes for the background (the album's colors are the default). */
+  var PRESETS = {
+    midnight: { bg: [12, 14, 28], accents: [[60, 80, 200], [130, 60, 190], [30, 150, 210], [230, 230, 255]] },
+    sunset: { bg: [38, 14, 30], accents: [[255, 120, 70], [240, 60, 110], [255, 190, 90], [120, 50, 160]] },
+    ocean: { bg: [6, 24, 38], accents: [[20, 140, 190], [40, 200, 190], [10, 80, 150], [200, 240, 250]] },
+    forest: { bg: [10, 24, 18], accents: [[40, 140, 90], [150, 190, 80], [20, 90, 80], [230, 220, 170]] },
+    neon: { bg: [8, 6, 20], accents: [[255, 40, 160], [0, 220, 255], [140, 60, 255], [255, 230, 80]] },
+    mono: { bg: [18, 18, 20], accents: [[90, 90, 96], [150, 150, 158], [50, 50, 56], [235, 235, 240]] },
+    rose: { bg: [240, 226, 226], accents: [[220, 110, 130], [240, 170, 160], [150, 80, 110], [255, 240, 235]] },
+    sand: { bg: [236, 228, 214], accents: [[196, 150, 100], [120, 96, 80], [226, 190, 150], [250, 246, 238]] },
+    ice: { bg: [228, 236, 244], accents: [[120, 170, 220], [70, 110, 170], [190, 215, 240], [255, 255, 255]] }
+  };
+  function hsl(h, sat, l) {
+    h = ((h % 360) + 360) % 360;
+    var c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    var r = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [(r[0] + m) * 255, (r[1] + m) * 255, (r[2] + m) * 255];
+  }
+  /* A palette around one hue: a deep ground, the hue, its two neighbors and a pale highlight. */
+  function huePalette(h) {
+    return { bg: hsl(h, 0.5, 0.07), accents: [hsl(h, 0.72, 0.55), hsl(h + 38, 0.7, 0.5), hsl(h - 42, 0.65, 0.45), hsl(h + 12, 0.45, 0.88)] };
+  }
+  function sourcePalette() {
+    if (settings.bgPalette === 'custom') return huePalette(settings.bgHue);
+    return PRESETS[settings.bgPalette] || rawPalette;
+  }
 
   function applyMood(p) {
     var bg = p.bg, acc = p.accents;
@@ -76,7 +107,7 @@
   var dustTint = [255, 255, 255];
 
   function applyPalette(instant) {
-    var p = applyMood(rawPalette);
+    var p = applyMood(sourcePalette());
     window.Flow.setPalette(p.bg, p.accents, instant);
 
     var light = P.lum(p.bg) > 0.52;
@@ -92,7 +123,7 @@
     if (settings.accent) best = settings.accent;
     root.style.setProperty('--accent', rgbStr(best || fg));
     root.style.setProperty('--glass', light ? '255, 255, 255' : '16, 17, 21');
-    root.style.setProperty('--glass-a', light ? '.46' : '.42');
+    root.style.setProperty('--glass-a', String(Math.min(0.96, (light ? 0.46 : 0.42) * settings.glassA)));
     root.style.setProperty('--edge-a', light ? '.6' : '.14');
     body.style.backgroundColor = 'rgb(' + rgbStr(p.bg) + ')';
     $('lyrics').style.setProperty('--halo', light ? '255, 255, 255' : '0, 0, 0');
@@ -309,18 +340,35 @@
   /* The panel opens on whichever side of the card has room for it (right first). */
   /* The "i" button, with a little extra room around it so it is easy to hit. It counts only
      while it is showing (there is something to open). */
-  var infoBtn = $('infoBtn');
-  function overInfoBtn(e) {
-    if (!infoBtn.classList.contains('ready')) return false;
-    var b = infoBtn.getBoundingClientRect(), pad = b.width * 0.45;
+  var infoBtn = $('infoBtn'), gearBtn = $('gearBtn');
+  function overBtn(el, e, padK) {
+    var b = el.getBoundingClientRect(), pad = b.width * padK;
     return e.clientX >= b.left - pad && e.clientX <= b.right + pad && e.clientY >= b.top - pad && e.clientY <= b.bottom + pad;
   }
+  // The two buttons sit side by side: each gets extra room on its outer sides only.
+  function overInfoBtn(e) { return infoBtn.classList.contains('ready') && !overGearBtn(e) && overBtn(infoBtn, e, 0.4); }
+  /* The settings button counts while the card is on screen (not hidden by the hide options). */
+  function gearUsable() {
+    if (PREVIEW || DIRECTOR || body.classList.contains('no-gear')) return false;
+    if (body.classList.contains('hide-idle') && !media.title) return false;
+    if (body.classList.contains('hide-paused') && media.title && !media.playing) return false;
+    return true;
+  }
+  function overGearBtn(e) { return gearUsable() && overBtn(gearBtn, e, 0.22); }
+  function panel() { return window.CosmoSettings; }
   // The stage ignores the pointer, so :hover never fires: the hover look is set from here.
   window.addEventListener('mousemove', function (e) {
     var over = !PREVIEW && !!media.title && overInfoBtn(e);
     if (over !== infoBtn.classList.contains('hover')) infoBtn.classList.toggle('hover', over);
+    var overG = overGearBtn(e);
+    if (overG !== gearBtn.classList.contains('hover')) gearBtn.classList.toggle('hover', overG);
+    // The buttons stay faint until the pointer is on the card.
+    var near = inPlayer(e);
+    if (near !== player.classList.contains('pointed')) player.classList.toggle('pointed', near);
   });
-  document.addEventListener('mouseleave', function () { infoBtn.classList.remove('hover'); });
+  document.addEventListener('mouseleave', function () {
+    infoBtn.classList.remove('hover'); gearBtn.classList.remove('hover'); player.classList.remove('pointed');
+  });
 
   var rigEl = $('rig'), infoEl = $('infoPanel');
   function placeInfo() {
@@ -330,8 +378,18 @@
   }
 
   window.addEventListener('click', function (e) {
-    if (PREVIEW || !media.title) return;
-    // The panel opens from the "i" button only; once open, a click anywhere on the card closes it.
+    if (PREVIEW) return;
+    var sp = panel();
+    if (sp && sp.owns(e)) return;                          // a click inside the settings panel is the panel's
+    // The gear opens and closes the settings; they and the track info never show together.
+    if (sp && overGearBtn(e)) {
+      body.classList.remove('info-open');
+      sp.toggle();
+      return;
+    }
+    if (sp && sp.isOpen()) sp.close();                     // a click anywhere else puts the settings away
+    if (!media.title) return;
+    // The info panel opens from the "i" button only; once open, a click anywhere on the card closes it.
     if (body.classList.contains('info-open')) { if (inPlayer(e)) body.classList.remove('info-open'); }
     else if (overInfoBtn(e)) body.classList.add('info-open');
   });
@@ -528,15 +586,19 @@
   function sizeDust() {
     dust.width = Math.round(window.innerWidth / 2);
     dust.height = Math.round(window.innerHeight / 2);
-    if (!motes.length) {
-      for (var i = 0; i < 46; i++) {
-        motes.push({
-          x: Math.random(), y: Math.random(),
-          r: 0.0025 + Math.random() * 0.007,
-          vx: (Math.random() - 0.5) * 0.004, vy: -(0.003 + Math.random() * 0.01),
-          ph: Math.random() * 6.28, a: 0.12 + Math.random() * 0.3
-        });
-      }
+    fillDust();
+  }
+  /* As many motes as the amount option asks for (46 at 100 %). */
+  function fillDust() {
+    var want = Math.max(0, Math.min(400, Math.round(46 * settings.dustAmount)));
+    while (motes.length > want) motes.pop();
+    while (motes.length < want) {
+      motes.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.0025 + Math.random() * 0.007,
+        vx: (Math.random() - 0.5) * 0.004, vy: -(0.003 + Math.random() * 0.01),
+        ph: Math.random() * 6.28, a: 0.12 + Math.random() * 0.3
+      });
     }
   }
 
@@ -560,7 +622,7 @@
     makeSprite();
     var w = dust.width, h = dust.height;
     dctx.clearRect(0, 0, w, h);
-    var boost = 1 + audio.energy * 2.5;
+    var boost = (1 + audio.energy * 2.5) * settings.dustSpeed;
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
       m.x += (m.vx + Math.sin(t * 0.3 + m.ph) * 0.003) * dt * boost;
@@ -584,7 +646,7 @@
   setDateLocale(navigator.language);
 
   /* Language of the few words on screen and of the date: 'auto' | 'en' | 'ko' | 'zh'. */
-  window.cosmoSetLanguage = function (l) {
+  function setLanguage(l) {
     var lang = resolveLang(l);
     T = STRINGS[lang];
     setDateLocale(l === 'auto' || !l ? navigator.language : { en: 'en-US', ko: 'ko-KR', zh: 'zh-CN' }[lang]);
@@ -592,7 +654,9 @@
     renderStatus();
     if (!media.title) titleEl.textContent = T.nothing;
     renderInfoPanel();
-  };
+    curLang = lang;
+    if (panel()) panel().setLang(lang);
+  }
 
   function renderClock() {
     var d = new Date();
@@ -610,9 +674,8 @@
   function num(p, fallback) { var n = Number(p.value); return isFinite(n) ? n : fallback; }
   function bool(p) { return p.value === true || p.value === 'true' || p.value === 1; }
 
-  /* The user's own picture as the background: a file path (web edition, from Wallpaper
-     Engine) or a URL (app edition, from the host program); empty when cleared.
-     The silk shader stops while a picture is shown. */
+  /* The user's own picture as the background. Wallpaper Engine gives a file path
+     (empty when the option is cleared). The silk shader stops while a picture is shown. */
   function setBackgroundImage(value) {
     var el = $('bgImage');
     var path = value ? String(value) : '';
@@ -628,9 +691,8 @@
     img.src = url;
   }
 
-  window.wallpaperPropertyListener = {
-    applyUserProperties: function (p) {
-      if (p.language) window.cosmoSetLanguage(String(p.language.value));
+  function applyProps(p) {
+      if (p.language) setLanguage(String(p.language.value));
       if (p.colormood) { settings.mood = String(p.colormood.value); applyPalette(false); }
       if (p.flowintensity) settings.intensity = num(p.flowintensity, 100) / 100;
       if (p.flowspeed) settings.speed = num(p.flowspeed, 100) / 100;
@@ -722,10 +784,46 @@
       if (p.lyricsoffset) window.Lyrics.setOffset(num(p.lyricsoffset, 0));
       if (p.lyricsy) $('lyrics').style.setProperty('--ly', String(num(p.lyricsy, 84)));
       if (p.lyricssize) $('lyrics').style.setProperty('--ls', String(num(p.lyricssize, 100) / 100));
+
+      // Options that exist only in the in-page settings panel.
+      if (p.bgstyle) { settings.bgStyle = String(p.bgstyle.value); window.Flow.setStyle(settings.bgStyle); }
+      if (p.bgscale) settings.bgScale = num(p.bgscale, 100) / 100;
+      if (p.bgangle) settings.bgAngle = num(p.bgangle, 0);
+      if (p.bgbright) settings.bright = num(p.bgbright, 100) / 100;
+      if (p.bgsat) settings.sat = num(p.bgsat, 100) / 100;
+      if (p.bgcontrast) settings.contrast = num(p.bgcontrast, 100) / 100;
+      if (p.bgvignette) settings.vig = num(p.bgvignette, 22) / 100;
+      if (p.bggrain) settings.grain = num(p.bggrain, 100) / 100;
+      if (p.bgpalette) settings.bgPalette = String(p.bgpalette.value);
+      if (p.bghue) settings.bgHue = num(p.bghue, 220);
+      if (p.bgpalette || p.bghue) applyPalette(false);
+      if (p.particleamount) { settings.dustAmount = num(p.particleamount, 100) / 100; fillDust(); }
+      if (p.particlespeed) settings.dustSpeed = num(p.particlespeed, 100) / 100;
+      if (p.glassopacity) { settings.glassA = num(p.glassopacity, 100) / 100; applyPalette(true); }
+      if (p.clockdate) body.classList.toggle('hide-date', !bool(p.clockdate));
+      if (p.fpslimit) settings.fpsCap = num(p.fpslimit, 0);
+      if (p.uiscale) root.style.setProperty('--ss', String(num(p.uiscale, 90) / 100));
+      if (p.settingsbtn) {
+        body.classList.toggle('no-gear', !bool(p.settingsbtn));
+        if (!bool(p.settingsbtn) && panel() && panel().isOpen()) panel().close();
+      }
+  }
+
+  window.wallpaperPropertyListener = {
+    applyUserProperties: function (p) {
+      var sp = panel();
+      applyProps(sp ? sp.fromWE(p) : p);
     },
     applyGeneralProperties: function (p) {
       if (p.fps) settings.fps = Number(p.fps) || 0;
     }
+  };
+
+  window.__cosmo = {
+    apply: applyProps, player: player, off: PREVIEW || DIRECTOR, dev: !IN_WE, app: !!window.__cosmoBridge,
+    lang: function () { return curLang; },
+    presets: PRESETS, huePalette: huePalette,
+    hasImage: function () { return !!settings.bgImage; }
   };
 
   /* ───────── Main loop ───────── */
@@ -741,7 +839,8 @@
   function loop(now) {
     requestAnimationFrame(loop);
     var elapsed = now - lastFrame;
-    if (settings.fps > 0 && elapsed < 1000 / settings.fps - 1) return;
+    var cap = settings.fpsCap > 0 && (!(settings.fps > 0) || settings.fpsCap < settings.fps) ? settings.fpsCap : settings.fps;
+    if (cap > 0 && elapsed < 1000 / cap - 1) return;
     lastFrame = now;
     var dt = Math.min(0.1, elapsed / 1000);
 
@@ -789,6 +888,14 @@
         cols: ['#d4372c', '#f4c531', '#1b2550', '#f6efe2'],
         lines: ['Paint it loud in signal red', 'Every word we never said'] }
     ];
+    // The preview recorder may supply real titles and covers (title, artist, album, dur, img).
+    // They live outside the wallpaper folder and are never part of the published files.
+    if (PREVIEW && window.__previewTracks) {
+      window.__previewTracks.slice(0, tracks.length).forEach(function (p, i) {
+        tracks[i].title = p.title; tracks[i].pt = ''; tracks[i].artist = p.artist;
+        tracks[i].album = p.album; tracks[i].dur = p.dur || tracks[i].dur; tracks[i].img = p.img;
+      });
+    }
     var idx = -1, startedAt = 0, playing = true;
     var HOLD = PREVIEW ? 2500 : 30000;
     // ?level=0.02 simulates a system whose volume is turned down in software.
@@ -852,7 +959,7 @@
         artist: PREVIEW ? t.artist.replace('데모 아티스트', 'Demo Artist') : t.artist,
         albumTitle: t.album
       });
-      onThumbnail({ thumbnail: cover(t.cols) });
+      onThumbnail({ thumbnail: t.img || cover(t.cols) });
       onTimeline({ position: at, duration: t.dur });
       onPlayback({ state: playing ? 1 : 2 });
       // Placeholder lines so the karaoke display can be checked without a real song.
@@ -874,7 +981,10 @@
         applyPalette(false);
       }
     });
-    if (!PREVIEW) window.addEventListener('click', function (e) { if (!inPlayer(e)) next(); });
+    if (!PREVIEW) window.addEventListener('click', function (e) {
+      var sp = panel();
+      if (!inPlayer(e) && !(sp && sp.busy(e))) next();
+    });
 
     var fake = new Float32Array(128);
     setTimeout(next, 50);
