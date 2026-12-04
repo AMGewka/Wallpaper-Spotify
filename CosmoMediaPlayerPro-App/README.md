@@ -72,6 +72,19 @@ dotnet build src -c Release
 
 Then put together the wallpaper folder: the contents of `src\bin\Release\net48`, the `web` folder, `project.json` and `preview.gif`.
 
+## Standalone mode on multiple monitors
+
+When launched directly, `CosmoPlayer.exe` fills the primary screen. To show one
+continuous scene across all displays, set Windows to **Extend** (Win + P), create
+a shortcut to the executable and append ` --span` after the closing quote in
+**Properties → Target**. Press Alt + F4 to close the window.
+
+The scene covers the rectangle enclosing the displays, including monitors left
+of or above the primary one. Gaps and uneven edges can hide parts of the scene.
+Changing the display layout resizes the window. `--window` takes precedence.
+Standalone mode runs in front of desktop icons and does not use Wallpaper
+Engine's pause rules. When hosted, Wallpaper Engine controls the layout.
+
 ## Troubleshooting
 
 - **Black screen with a "could not start" message** – install the WebView2 Runtime (see Requirements).

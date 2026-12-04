@@ -116,12 +116,14 @@ namespace CosmoPlayer
     /// two things a Wallpaper Engine web wallpaper cannot get or do on its own:
     /// real audio capture, and control of the system media session.
     ///   --window  run in a normal 1280x720 window instead of borderless full screen
+    ///   --span    stretch standalone full screen across the virtual desktop
     ///   --debug   enable DevTools and the remote debugging port 9555
     /// </summary>
     internal sealed class MainForm : Form
     {
         private WebView2 web;
         private readonly bool windowed;
+        private readonly bool span;
         private readonly bool debug;
         private MediaBridge media;
         private AudioBridge audio;
@@ -149,6 +151,8 @@ namespace CosmoPlayer
             var sm = System.Text.RegularExpressions.Regex.Match(cmd, @"--stub\s+(\d+)");
             if (sm.Success) int.TryParse(sm.Groups[1].Value, out stubPid);
             Log.Write("start: [" + cmd + "] host=" + hostWindow);
+            span = !windowed && !IsHosted &&
+                Array.Exists(args, arg => string.Equals(arg, "--span", StringComparison.OrdinalIgnoreCase));
 
             Text = "Cosmo Media Player Pro";
             BackColor = Color.Black;
@@ -162,7 +166,7 @@ namespace CosmoPlayer
             {
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
-                Bounds = Screen.PrimaryScreen.Bounds;
+                Bounds = span ? SystemInformation.VirtualScreen : Screen.PrimaryScreen.Bounds;
                 // Until it is embedded, stay a tiny on-screen window: WebView2 fails to start
                 // ("invalid window handle") in a window parked outside every monitor.
                 if (hostWindow != IntPtr.Zero) Bounds = new Rectangle(0, 0, 8, 8);
@@ -187,6 +191,22 @@ namespace CosmoPlayer
         }
 
         public bool IsHosted => hostWindow != IntPtr.Zero;
+
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_DISPLAYCHANGE = 0x007E;
+            const int WM_DPICHANGED = 0x02E0;
+            base.WndProc(ref m);
+            if (!span || (m.Msg != WM_DISPLAYCHANGE && m.Msg != WM_DPICHANGED)) return;
+
+            // Let Windows finish repositioning the window after a monitor or scale change.
+            BeginInvoke((Action)(() =>
+            {
+                var desktop = SystemInformation.VirtualScreen;
+                if (!IsDisposed && desktop.Width > 0 && desktop.Height > 0 && Bounds != desktop)
+                    Bounds = desktop;
+            }));
+        }
 
         private void ShowError(Exception ex)
         {
