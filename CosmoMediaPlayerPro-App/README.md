@@ -94,8 +94,17 @@ The scene covers the rectangle enclosing the displays, including monitors left
 of or above the primary one. Gaps and uneven edges can hide parts of the scene.
 Changing the display layout resizes the window. `--window` takes precedence.
 Launching without `--span` still opens a regular foreground window.
-Neither standalone mode uses Wallpaper Engine's pause rules. When hosted,
-Wallpaper Engine controls the layout.
+When hosted, Wallpaper Engine controls the layout and playback rules.
+
+In span mode, right-click the notification icon to set separate rules for
+maximized and full-screen foreground windows on either monitor. By default,
+maximized windows pause the scene on a still frame. Full-screen windows
+(including borderless games) stop the scene, releasing WebView2 and audio
+capture and revealing the underlying desktop background on both screens.
+Either rule can also keep the scene running. Returning to the desktop
+automatically restores the scene. Brief focus changes are ignored.
+Rules are saved in `%LOCALAPPDATA%\CosmoPlayer\user\span-playback.txt`.
+These rules do not pause music in external players.
 
 ## Troubleshooting
 
