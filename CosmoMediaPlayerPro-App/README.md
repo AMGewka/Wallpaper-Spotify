@@ -77,7 +77,15 @@ Then put together the wallpaper folder: the contents of `src\bin\Release\net48`,
 When launched directly, `CosmoPlayer.exe` fills the primary screen. To show one
 continuous scene across all displays, set Windows to **Extend** (Win + P), create
 a shortcut to the executable and append ` --span` after the closing quote in
-**Properties → Target**. Press Alt + F4 to close the window.
+**Properties → Target**. In span mode, right-click Cosmo in the Windows
+notification area and choose **Exit Cosmo** to close it.
+
+The player, analyzer, settings, lyrics and clock use the primary display by
+default. Choose **Settings → Player → Display** to move them together.
+Player position and size are relative to that screen and saved separately
+for each display. The choice is remembered by
+Windows display name and falls back to the primary if unavailable.
+The window stays below normal apps and accepts clicks without taking focus.
 
 The scene covers the rectangle enclosing the displays, including monitors left
 of or above the primary one. Gaps and uneven edges can hide parts of the scene.

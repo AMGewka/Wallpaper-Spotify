@@ -181,6 +181,34 @@ namespace CosmoPlayer
             Controls.Add(web);
             Controls.Add(errorLabel);
 
+            if (span)
+            {
+                var menu = new ContextMenuStrip();
+                menu.Items.Add("Exit Cosmo", null, (s, e) => Close());
+                var tray = new NotifyIcon { Icon = SystemIcons.Application, Text = Text,
+                    ContextMenuStrip = menu, Visible = true };
+                FormClosed += (s, e) => { tray.Dispose(); menu.Dispose(); };
+                Shown += (s, e) => PlaceBehindApps();
+                // Chromium's child window answers WM_MOUSEACTIVATE itself. Route
+                // mouse input through the same page bridge used by the hosted app.
+                web.Enabled = false;
+                MouseMove += (s, e) => ForwardPointer(e, "move");
+                Point down = Point.Empty;
+                MouseDown += (s, e) =>
+                {
+                    if (e.Button != MouseButtons.Left) return;
+                    down = e.Location;
+                    ForwardPointer(e, "down");
+                };
+                MouseUp += (s, e) =>
+                {
+                    if (e.Button != MouseButtons.Left) return;
+                    bool click = Math.Abs(down.X - e.X) < 6 && Math.Abs(down.Y - e.Y) < 6;
+                    ForwardPointer(e, click ? "click" : "up");
+                };
+                MouseLeave += (s, e) => SendPointer(0, 0, "leave");
+            }
+
             Load += async (s, e) =>
             {
                 if (IsHosted) return;                    // hosted start-up is driven by HostedContext
@@ -192,10 +220,50 @@ namespace CosmoPlayer
 
         public bool IsHosted => hostWindow != IntPtr.Zero;
 
+        protected override bool ShowWithoutActivation => span || base.ShowWithoutActivation;
+
+        private void PlaceBehindApps()
+        {
+            // HWND_BOTTOM, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+            Native.SetWindowPos(Handle, new IntPtr(1), 0, 0, 0, 0, 3 | Native.SWP_NOACTIVATE);
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                if (span) cp.ExStyle |= 0x08000000; // WS_EX_NOACTIVATE
+                return cp;
+            }
+        }
+
+        private void SendDisplays()
+        {
+            if (!span) return;
+            PlaceBehindApps();
+            var desktop = SystemInformation.VirtualScreen;
+            var displays = Array.ConvertAll(Screen.AllScreens, screen =>
+            {
+                var b = screen.Bounds;
+                return "{\"id\":" + Json.Str(screen.DeviceName) +
+                    ",\"primary\":" + (screen.Primary ? "true" : "false") +
+                    ",\"x\":" + (b.X - desktop.X) + ",\"y\":" + (b.Y - desktop.Y) +
+                    ",\"w\":" + b.Width + ",\"h\":" + b.Height + "}";
+            });
+            Post("{\"t\":\"displays\",\"w\":" + desktop.Width + ",\"h\":" + desktop.Height +
+                ",\"screens\":[" + string.Join(",", displays) + "]}");
+        }
+
         protected override void WndProc(ref Message m)
         {
             const int WM_DISPLAYCHANGE = 0x007E;
             const int WM_DPICHANGED = 0x02E0;
+            if (span && m.Msg == 0x0021) // WM_MOUSEACTIVATE: deliver the click without raising the window
+            {
+                m.Result = new IntPtr(3); // MA_NOACTIVATE
+                return;
+            }
             base.WndProc(ref m);
             if (!span || (m.Msg != WM_DISPLAYCHANGE && m.Msg != WM_DPICHANGED)) return;
 
@@ -205,6 +273,7 @@ namespace CosmoPlayer
                 var desktop = SystemInformation.VirtualScreen;
                 if (!IsDisposed && desktop.Width > 0 && desktop.Height > 0 && Bounds != desktop)
                     Bounds = desktop;
+                SendDisplays();
             }));
         }
 
@@ -275,19 +344,33 @@ namespace CosmoPlayer
 
             if (web.CoreWebView2 != null)
             {
-                desktopInput = new DesktopInput(hostWindow, (fx, fy, type) =>
-                {
-                    try
-                    {
-                        var inv = System.Globalization.CultureInfo.InvariantCulture;
-                        web.CoreWebView2?.ExecuteScriptAsync("window.__cosmoPointer&&window.__cosmoPointer(" +
-                            fx.ToString("0.#####", inv) + "," + fy.ToString("0.#####", inv) + ",'" + type + "')");
-                    }
-                    catch { /* page is going away */ }
-                });
+                desktopInput = new DesktopInput(hostWindow, SendPointer);
                 if (controlRects != null) desktopInput.SetControls(controlRects);
                 FormClosed += (s, e) => desktopInput?.Dispose();
             }
+        }
+
+        private int lastMove = unchecked(Environment.TickCount - 16);
+        private void ForwardPointer(MouseEventArgs e, string type)
+        {
+            if (type == "move")
+            {
+                int now = Environment.TickCount;
+                if (unchecked(now - lastMove) < 16) return;
+                lastMove = now;
+            }
+            SendPointer((double)e.X / ClientSize.Width, (double)e.Y / ClientSize.Height, type);
+        }
+
+        private void SendPointer(double fx, double fy, string type)
+        {
+            try
+            {
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                web.CoreWebView2?.ExecuteScriptAsync("window.__cosmoPointer&&window.__cosmoPointer(" +
+                    fx.ToString("0.#####", inv) + "," + fy.ToString("0.#####", inv) + ",'" + type + "')");
+            }
+            catch { /* page is going away */ }
         }
 
         private System.Threading.EventWaitHandle stubBeat;
@@ -439,6 +522,7 @@ namespace CosmoPlayer
                 if (cmd == "ready")
                 {
                     media?.Resync(); audio?.SendDevice();
+                    SendDisplays();
                     Post("{\"t\":\"version\",\"v\":" + Json.Str(Application.ProductVersion) + "}");
                     return;
                 }
