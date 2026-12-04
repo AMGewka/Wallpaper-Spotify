@@ -85,13 +85,17 @@ default. Choose **Settings → Player → Display** to move them together.
 Player position and size are relative to that screen and saved separately
 for each display. The choice is remembered by
 Windows display name and falls back to the primary if unavailable.
-The window stays below normal apps and accepts clicks without taking focus.
+In span mode Cosmo attaches beneath Explorer's desktop icons. Icons take
+priority over player controls. If Explorer restarts, relaunch Cosmo.
+The desktop host is undocumented and may differ between Windows builds.
+If no suitable host is found, Cosmo exits instead of covering the icons.
 
 The scene covers the rectangle enclosing the displays, including monitors left
 of or above the primary one. Gaps and uneven edges can hide parts of the scene.
 Changing the display layout resizes the window. `--window` takes precedence.
-Standalone mode runs in front of desktop icons and does not use Wallpaper
-Engine's pause rules. When hosted, Wallpaper Engine controls the layout.
+Launching without `--span` still opens a regular foreground window.
+Neither standalone mode uses Wallpaper Engine's pause rules. When hosted,
+Wallpaper Engine controls the layout.
 
 ## Troubleshooting
 

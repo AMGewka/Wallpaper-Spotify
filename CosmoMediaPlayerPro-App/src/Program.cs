@@ -166,7 +166,7 @@ namespace CosmoPlayer
             {
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
-                Bounds = span ? SystemInformation.VirtualScreen : Screen.PrimaryScreen.Bounds;
+                Bounds = span ? new Rectangle(0, 0, 8, 8) : Screen.PrimaryScreen.Bounds;
                 // Until it is embedded, stay a tiny on-screen window: WebView2 fails to start
                 // ("invalid window handle") in a window parked outside every monitor.
                 if (hostWindow != IntPtr.Zero) Bounds = new Rectangle(0, 0, 8, 8);
@@ -188,25 +188,26 @@ namespace CosmoPlayer
                 var tray = new NotifyIcon { Icon = SystemIcons.Application, Text = Text,
                     ContextMenuStrip = menu, Visible = true };
                 FormClosed += (s, e) => { tray.Dispose(); menu.Dispose(); };
-                Shown += (s, e) => PlaceBehindApps();
-                // Chromium's child window answers WM_MOUSEACTIVATE itself. Route
-                // mouse input through the same page bridge used by the hosted app.
-                web.Enabled = false;
-                MouseMove += (s, e) => ForwardPointer(e, "move");
-                Point down = Point.Empty;
-                MouseDown += (s, e) =>
+                Shown += (s, e) =>
                 {
-                    if (e.Button != MouseButtons.Left) return;
-                    down = e.Location;
-                    ForwardPointer(e, "down");
+                    if (!DesktopLayer.Attach(Handle))
+                    {
+                        MessageBox.Show("Could not attach Cosmo behind the desktop icons. Restart Cosmo after Explorer is ready.");
+                        Close();
+                        return;
+                    }
+                    desktopInput = new DesktopInput(Handle, SendPointer);
+                    if (controlRects != null) desktopInput.SetControls(controlRects);
+                    FormClosed += (sender, args2) => desktopInput.Dispose();
+                    // Child windows do not always receive display change broadcasts.
+                    fitTimer = new Timer { Interval = 1500 };
+                    fitTimer.Tick += (sender, args2) =>
+                    {
+                        if (!DesktopLayer.Fit(Handle)) { Close(); return; }
+                        SendDisplays();
+                    };
+                    fitTimer.Start();
                 };
-                MouseUp += (s, e) =>
-                {
-                    if (e.Button != MouseButtons.Left) return;
-                    bool click = Math.Abs(down.X - e.X) < 6 && Math.Abs(down.Y - e.Y) < 6;
-                    ForwardPointer(e, click ? "click" : "up");
-                };
-                MouseLeave += (s, e) => SendPointer(0, 0, "leave");
             }
 
             Load += async (s, e) =>
@@ -222,12 +223,6 @@ namespace CosmoPlayer
 
         protected override bool ShowWithoutActivation => span || base.ShowWithoutActivation;
 
-        private void PlaceBehindApps()
-        {
-            // HWND_BOTTOM, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
-            Native.SetWindowPos(Handle, new IntPtr(1), 0, 0, 0, 0, 3 | Native.SWP_NOACTIVATE);
-        }
-
         protected override CreateParams CreateParams
         {
             get
@@ -238,10 +233,10 @@ namespace CosmoPlayer
             }
         }
 
+        private string lastDisplays;
         private void SendDisplays()
         {
             if (!span) return;
-            PlaceBehindApps();
             var desktop = SystemInformation.VirtualScreen;
             var displays = Array.ConvertAll(Screen.AllScreens, screen =>
             {
@@ -251,30 +246,11 @@ namespace CosmoPlayer
                     ",\"x\":" + (b.X - desktop.X) + ",\"y\":" + (b.Y - desktop.Y) +
                     ",\"w\":" + b.Width + ",\"h\":" + b.Height + "}";
             });
-            Post("{\"t\":\"displays\",\"w\":" + desktop.Width + ",\"h\":" + desktop.Height +
-                ",\"screens\":[" + string.Join(",", displays) + "]}");
-        }
-
-        protected override void WndProc(ref Message m)
-        {
-            const int WM_DISPLAYCHANGE = 0x007E;
-            const int WM_DPICHANGED = 0x02E0;
-            if (span && m.Msg == 0x0021) // WM_MOUSEACTIVATE: deliver the click without raising the window
-            {
-                m.Result = new IntPtr(3); // MA_NOACTIVATE
-                return;
-            }
-            base.WndProc(ref m);
-            if (!span || (m.Msg != WM_DISPLAYCHANGE && m.Msg != WM_DPICHANGED)) return;
-
-            // Let Windows finish repositioning the window after a monitor or scale change.
-            BeginInvoke((Action)(() =>
-            {
-                var desktop = SystemInformation.VirtualScreen;
-                if (!IsDisposed && desktop.Width > 0 && desktop.Height > 0 && Bounds != desktop)
-                    Bounds = desktop;
-                SendDisplays();
-            }));
+            string layout = "{\"t\":\"displays\",\"w\":" + desktop.Width + ",\"h\":" + desktop.Height +
+                ",\"screens\":[" + string.Join(",", displays) + "]}";
+            if (layout == lastDisplays) return;
+            lastDisplays = layout;
+            Post(layout);
         }
 
         private void ShowError(Exception ex)
@@ -348,18 +324,6 @@ namespace CosmoPlayer
                 if (controlRects != null) desktopInput.SetControls(controlRects);
                 FormClosed += (s, e) => desktopInput?.Dispose();
             }
-        }
-
-        private int lastMove = unchecked(Environment.TickCount - 16);
-        private void ForwardPointer(MouseEventArgs e, string type)
-        {
-            if (type == "move")
-            {
-                int now = Environment.TickCount;
-                if (unchecked(now - lastMove) < 16) return;
-                lastMove = now;
-            }
-            SendPointer((double)e.X / ClientSize.Width, (double)e.Y / ClientSize.Height, type);
         }
 
         private void SendPointer(double fx, double fy, string type)
@@ -522,6 +486,7 @@ namespace CosmoPlayer
                 if (cmd == "ready")
                 {
                     media?.Resync(); audio?.SendDevice();
+                    lastDisplays = null;
                     SendDisplays();
                     Post("{\"t\":\"version\",\"v\":" + Json.Str(Application.ProductVersion) + "}");
                     return;
