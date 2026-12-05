@@ -100,7 +100,10 @@ In span mode, right-click the notification icon to set separate rules for
 maximized and full-screen windows by monitor. By default, a maximized
 window freezes only its display. The shared browser stays active while any
 screen is running, with the background shader clipped to those screens.
-Full-screen windows (including borderless games) stop the entire panorama,
+Recognized full-screen browsers and video players pause only their own monitor.
+This separate tray rule matches executable names, including Edge-hosted web
+apps, and also applies to browser games and F11. No titles or URLs are read.
+Other full-screen windows (including borderless games) stop the entire panorama,
 releasing WebView2 and audio capture. Small still images cover the reload
 and fade away on resume. If launched already stopped, there is no snapshot.
 Either rule can also pause all displays or keep running. Returning to the desktop

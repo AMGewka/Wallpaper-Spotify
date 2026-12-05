@@ -16,7 +16,7 @@ namespace CosmoPlayer
     {
         private NotifyIcon tray;
         private readonly Dictionary<string, Playback[]> rules = new Dictionary<string, Playback[]>();
-        private readonly Playback[] defaults = { Playback.Pause, Playback.Stop };
+        private readonly Playback[] defaults = { Playback.Pause, Playback.Stop, Playback.Pause };
         private string candidate, current;
         private bool changing, pageReady;
         private readonly Dictionary<string, Bitmap> frozen = new Dictionary<string, Bitmap>();
@@ -42,7 +42,7 @@ namespace CosmoPlayer
                 Directory.CreateDirectory(UserDir);
                 var lines = new List<string> { defaults[0].ToString(), defaults[1].ToString() };
                 foreach (var entry in rules)
-                    lines.Add(entry.Key + "|" + entry.Value[0] + "|" + entry.Value[1]);
+                    lines.Add(entry.Key + "|" + string.Join("|", entry.Value));
                 File.WriteAllLines(RulesPath, lines);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, Text); }
@@ -61,8 +61,12 @@ namespace CosmoPlayer
                 foreach (var line in lines.Skip(2))
                 {
                     var parts = line.Split('|');
-                    if (parts.Length == 3 && Enum.IsDefined(typeof(Playback), parts[1]) && Enum.IsDefined(typeof(Playback), parts[2]))
-                        rules[parts[0]] = new[] { (Playback)Enum.Parse(typeof(Playback), parts[1]), (Playback)Enum.Parse(typeof(Playback), parts[2]) };
+                    if (parts.Length != 3 && parts.Length != 4) continue;
+                    var values = (Playback[])defaults.Clone();
+                    for (int i = 1; i < parts.Length; i++)
+                        if (Enum.IsDefined(typeof(Playback), parts[i]))
+                            values[i - 1] = (Playback)Enum.Parse(typeof(Playback), parts[i]);
+                    rules[parts[0]] = values;
                 }
             }
             catch (Exception ex) { Log.Write("reading playback rules: " + ex.Message); }
@@ -71,9 +75,10 @@ namespace CosmoPlayer
             menu.Opening += (s, e) =>
             {
                 while (menu.Items.Count > 1) { var old = menu.Items[0]; menu.Items.RemoveAt(0); old.Dispose(); }
-                foreach (int kind in new[] { 0, 1 })
+                foreach (int kind in new[] { 0, 1, 2 })
                 {
-                    var group = new ToolStripMenuItem(kind == 1 ? LabelFor("Full screen", "Pantalla completa") :
+                    var group = new ToolStripMenuItem(kind == 2 ? LabelFor("Full screen · browsers and video", "Pantalla completa · navegadores y video") :
+                        kind == 1 ? LabelFor("Full screen · games and other apps", "Pantalla completa · juegos y otras apps") :
                         LabelFor("Maximized window", "Ventana maximizada"));
                     foreach (var screen in Screen.AllScreens)
                     {
@@ -302,12 +307,34 @@ namespace CosmoPlayer
                 for (int i = 0; i < screens.Length; i++)
                 {
                     if (result[i] >= 0) continue;
-                    if ((!zoomed || !caption) && Covers(r, screens[i].Bounds)) result[i] = 1;
+                    if ((!zoomed || !caption) && Covers(r, screens[i].Bounds)) result[i] = FullscreenKind(h);
                     else if (zoomed && Screen.FromHandle(h).DeviceName == screens[i].DeviceName) result[i] = 0;
                 }
                 return result.Any(k => k < 0);
             }, IntPtr.Zero);
             return result;
+        }
+
+        // Match the window owner, never page titles, URLs or background audio.
+        // Embedded WebView2 is deliberately excluded: games also use it.
+        private static readonly HashSet<string> mediaApps = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "msedge", "chrome", "firefox", "brave", "opera", "vivaldi", "chromium", "zen",
+            "Netflix", "vlc", "mpv", "mpc-hc", "mpc-hc64", "mpc-be", "mpc-be64",
+            "PotPlayerMini", "PotPlayerMini64", "wmplayer", "Microsoft.Media.Player"
+        };
+
+        private static int FullscreenKind(IntPtr window)
+        {
+            GetWindowThreadProcessId(window, out uint pid);
+            try
+            {
+                using (var process = System.Diagnostics.Process.GetProcessById((int)pid))
+                    return mediaApps.Contains(process.ProcessName) ? 2 : 1;
+            }
+            catch (ArgumentException) { return 1; }
+            catch (InvalidOperationException) { return 1; }
+            catch (System.ComponentModel.Win32Exception) { return 1; }
         }
 
         private static bool Covers(RECT r, Rectangle b) =>
