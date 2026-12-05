@@ -97,11 +97,13 @@ Launching without `--span` still opens a regular foreground window.
 When hosted, Wallpaper Engine controls the layout and playback rules.
 
 In span mode, right-click the notification icon to set separate rules for
-maximized and full-screen foreground windows on either monitor. By default,
-maximized windows pause the scene on a still frame. Full-screen windows
-(including borderless games) stop the scene, releasing WebView2 and audio
-capture and revealing the underlying desktop background on both screens.
-Either rule can also keep the scene running. Returning to the desktop
+maximized and full-screen windows by monitor. By default, a maximized
+window freezes only its display. The shared browser stays active while any
+screen is running, with the background shader clipped to those screens.
+Full-screen windows (including borderless games) stop the entire panorama,
+releasing WebView2 and audio capture. Small still images cover the reload
+and fade away on resume. If launched already stopped, there is no snapshot.
+Either rule can also pause all displays or keep running. Returning to the desktop
 automatically restores the scene. Brief focus changes are ignored.
 Rules are saved in `%LOCALAPPDATA%\CosmoPlayer\user\span-playback.txt`.
 These rules do not pause music in external players.

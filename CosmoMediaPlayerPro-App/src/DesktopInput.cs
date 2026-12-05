@@ -19,6 +19,7 @@ namespace CosmoPlayer
         private IntPtr hook;
         private int lastMoveTick;
         private bool inside, pressed;
+        public System.Drawing.Rectangle[] ActiveAreas;
         private POINT downAt;
         private bool swallowUp;
         private double[] controls = new double[0];      // x0,y0,x1,y1 ... as fractions of the wallpaper
@@ -122,6 +123,7 @@ namespace CosmoPlayer
         private bool OverDesktop(POINT pt, out double fx, out double fy)
         {
             fx = fy = 0;
+            if (ActiveAreas != null && !Array.Exists(ActiveAreas, a => a.Contains(pt.X, pt.Y))) return false;
             IntPtr w = WindowFromPoint(pt);
             if (w == IntPtr.Zero) return false;
             if (w != host && !IsChild(host, w))

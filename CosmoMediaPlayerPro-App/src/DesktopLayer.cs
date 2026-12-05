@@ -37,7 +37,7 @@ namespace CosmoPlayer
                 if (icons == IntPtr.Zero || Find(parent, "WorkerW") == IntPtr.Zero) return false;
                 long ex = Native.GetWindowLongPtr(window, -20).ToInt64();
                 Native.SetWindowLongPtr(window, -20, new IntPtr(ex | 0x80000)); // WS_EX_LAYERED
-                if (!SetLayeredWindowAttributes(window, 0, 255, 2)) return false;
+                if (!SetLayeredWindowAttributes(window, 0, 0, 2)) return false;
             }
             else
             {
