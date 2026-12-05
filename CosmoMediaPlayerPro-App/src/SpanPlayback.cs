@@ -26,7 +26,7 @@ namespace CosmoPlayer
             System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? es : en;
 
         private string Caption(Playback mode) => mode == Playback.Stop ? LabelFor("Stop all", "Detener todo") : mode == Playback.PauseAll ? LabelFor("Pause all", "Pausar todo") :
-            mode == Playback.Pause ? LabelFor("Pause this monitor", "Pausar esta pantalla") : LabelFor("Keep running", "Seguir animando");
+            mode == Playback.Pause ? LabelFor("Pause", "Pausar") : LabelFor("Keep running", "Seguir animando");
 
         private Playback[] Rules(Screen screen)
         {
@@ -84,7 +84,7 @@ namespace CosmoPlayer
                     {
                         var pair = Rules(screen);
                         var display = new ToolStripMenuItem(screen.DeviceName.Split('\\').Last() + " · " +
-                            screen.Bounds.Width + "×" + screen.Bounds.Height + " · " + Caption(pair[kind]));
+                            screen.Bounds.Width + "×" + screen.Bounds.Height);
                         foreach (Playback mode in Enum.GetValues(typeof(Playback)))
                         {
                             var item = new ToolStripMenuItem(Caption(mode)) { Checked = pair[kind] == mode };
@@ -124,6 +124,38 @@ namespace CosmoPlayer
         private readonly Dictionary<Rectangle, PictureBox> covers = new Dictionary<Rectangle, PictureBox>();
         [DllImport("user32.dll")]
         private static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
+
+        [DllImport("dwmapi.dll")] private static extern int DwmFlush();
+
+        private bool fadingOut, exitReady;
+
+        protected override async void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (!span || e.Cancel || exitReady) return;
+            fitTimer?.Stop();
+            if ((e.CloseReason == CloseReason.UserClosing || e.CloseReason == CloseReason.TaskManagerClosing) &&
+                !changing && !firstFrame)
+            {
+                e.Cancel = true;
+                if (fadingOut) return;
+                fadingOut = true;
+                // Keep the browser and snapshots intact until the desktop is visible.
+                await Task.Yield();
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                while (!IsDisposed && clock.ElapsedMilliseconds < 200)
+                {
+                    byte alpha = (byte)Math.Max(0, 255 - clock.ElapsedMilliseconds * 255 / 200);
+                    if (!SetLayeredWindowAttributes(Handle, 0, alpha, 2)) break;
+                    await Task.Delay(16);
+                }
+                if (IsDisposed) return;
+            }
+            Native.ShowWindow(Handle, 0);
+            DwmFlush();
+            exitReady = true;
+            if (e.Cancel) Close();
+        }
 
         private async Task Freeze(Rectangle[] areas)
         {
@@ -182,7 +214,7 @@ namespace CosmoPlayer
 
         private async Task UpdatePlayback()
         {
-            if (changing || tray.ContextMenuStrip.Visible) return;
+            if (changing || fadingOut || tray.ContextMenuStrip.Visible) return;
             var screens = Screen.AllScreens;
             var modes = Evaluate(screens);
             var desktop = SystemInformation.VirtualScreen;
@@ -201,12 +233,23 @@ namespace CosmoPlayer
                 {
                     await Freeze(areas);
                     if (IsDisposed) return;
-                    if (covers.Count == 0) Native.ShowWindow(Handle, 0);
+                    if (!areas.All(covers.ContainsKey))
+                    {
+                        Native.ShowWindow(Handle, 0);
+                        SetLayeredWindowAttributes(Handle, 0, 0, 2);
+                        firstFrame = true;
+                    }
+                    // Present the still frames before hiding Chromium, then close it
+                    // in place. Removing a visible child first can expose a black surface.
+                    DwmFlush();
+                    if (web != null) web.Visible = false;
+                    DwmFlush();
                     audio?.Dispose();
                     audio = null;
                     controlRects = null;
                     pageReady = isPaused = false;
-                    if (web != null) { Controls.Remove(web); web.Dispose(); web = null; }
+                    web?.Dispose();
+                    web = null;
                 }
                 else
                 {
