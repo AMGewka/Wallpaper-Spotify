@@ -105,7 +105,7 @@ Then put together the program folder: the contents of `src\bin\Release\net48` an
 
 ## Character illustration
 
-The character is based on an AI-generated image by **FireDextro**, published on [Civitai](https://civitai.com). For this wallpaper Cosmo Labs extended it on the left, cut it out of its background, retouched it and animated it (wind, nod, blink, lighting).
+The character is based on an AI-generated image by **FireDextro**, published on [Civitai](https://civitai.com). For this wallpaper CosmoLoop extended it on the left, cut it out of its background, retouched it and animated it (wind, nod, blink, lighting).
 
 - The illustration is **not covered by the terms of this repository's source code**. It is used here non-commercially; if you reuse this project, do not use the illustration commercially.
 - It depicts Mori Calliope of hololive. hololive and its characters belong to COVER Corp.; this is an unofficial fan work, not affiliated with or endorsed by COVER Corp.

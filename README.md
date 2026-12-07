@@ -1,6 +1,6 @@
 # Wallpaper
 
-Desktop wallpapers by Cosmo Labs.
+Desktop wallpapers by CosmoLoop.
 
 > **Wallpaper Engine is not needed.** Cosmo Media Player Pro – App Edition is a stand-alone Windows program: download it, extract it, run `CosmoPlayer.exe`, and it becomes your desktop wallpaper, beneath the desktop icons.
 
@@ -29,4 +29,4 @@ Versions up to 1.3.0 ran inside Wallpaper Engine:
 
 ## Credits
 
-The character illustration in Cosmo Media Player Pro is based on an AI-generated image by FireDextro (Civitai), extended, cut out, retouched and animated by Cosmo Labs. It depicts Mori Calliope of hololive (© COVER Corp.) and is an unofficial, non-commercial fan work; it is not covered by the terms of the source code. Details: [CosmoMediaPlayerPro-App/README.md](CosmoMediaPlayerPro-App/README.md#character-illustration).
+The character illustration in Cosmo Media Player Pro is based on an AI-generated image by FireDextro (Civitai), extended, cut out, retouched and animated by CosmoLoop. It depicts Mori Calliope of hololive (© COVER Corp.) and is an unofficial, non-commercial fan work; it is not covered by the terms of the source code. Details: [CosmoMediaPlayerPro-App/README.md](CosmoMediaPlayerPro-App/README.md#character-illustration).
