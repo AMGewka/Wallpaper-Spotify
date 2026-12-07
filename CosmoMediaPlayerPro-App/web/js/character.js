@@ -190,7 +190,12 @@ window.Character = (function () {
     '    float rim = smoothstep(0.80, 1.0, rr) * (1.0 - smoothstep(1.0, 1.9, rr));',
     '    col += uAccent * (lum * 2.2 + 0.015) * rim * (0.15 + 0.85 * uEnergy) * uEq * c.a;',
     '  }',
-    '  outColor = vec4(col, c.a);',
+    // The picture's left edge runs down the middle of a 16:9 screen. Nothing of the picture comes within 5 % of
+    // that edge (also with wind and nod), so fading the first 2.5 % in changes nothing that should be seen -
+    // and anything that should not be there (a glow cut off at the edge, a sample from a wrong mip level on
+    // some GPU) cannot form a hard vertical line.
+    '  float edge = smoothstep(0.0, 0.025, uv0.x);',
+    '  outColor = vec4(col, c.a) * edge;',
     '}'
   ].join('\n');
 

@@ -18,6 +18,10 @@ A media player wallpaper for Windows with **working media buttons**.
 
 The web edition of the same wallpaper (no media buttons) is on the Steam Workshop and runs inside Wallpaper Engine: <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
+## New in 1.4.3
+
+- Fixed: on some graphics cards a thin vertical line could still show along the character picture's left edge.
+
 ## New in 1.4.2
 
 - **Automatic updates.** When a newer release is out, the program downloads it, checks it, replaces its own files and restarts - a few seconds, settings kept. Settings → General → *Updates* switches between *Automatic*, *Notify* (a dot on the gear and a button in the settings panel, as before) and *Off*.
