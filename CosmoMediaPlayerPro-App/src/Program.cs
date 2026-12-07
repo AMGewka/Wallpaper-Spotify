@@ -126,7 +126,8 @@ namespace CosmoPlayer
     /// two things a Wallpaper Engine web wallpaper cannot get or do on its own:
     /// real audio capture, and control of the system media session.
     ///   --window  run in a normal 1280x720 window instead of borderless full screen
-    ///   --span    stretch standalone full screen across the virtual desktop
+    ///   (none)        desktop wallpaper beneath the icons, across all displays, with a tray icon
+    ///   --fullscreen  borderless full-screen window in front, on the primary display
     ///   --debug   enable DevTools and the remote debugging port 9555
     /// </summary>
     internal sealed partial class MainForm : Form
@@ -161,8 +162,10 @@ namespace CosmoPlayer
             var sm = System.Text.RegularExpressions.Regex.Match(cmd, @"--stub\s+(\d+)");
             if (sm.Success) int.TryParse(sm.Groups[1].Value, out stubPid);
             Log.Write("start: [" + cmd + "] host=" + hostWindow);
-            span = !windowed && !IsHosted &&
-                Array.Exists(args, arg => string.Equals(arg, "--span", StringComparison.OrdinalIgnoreCase));
+            // Started directly (not inside Wallpaper Engine): be the desktop wallpaper, beneath the icons,
+            // across all displays. --fullscreen gives the earlier borderless window in front instead.
+            // (--span, the switch this mode was introduced with, is still accepted and changes nothing.)
+            span = !windowed && !IsHosted && cmd.IndexOf("--fullscreen", StringComparison.OrdinalIgnoreCase) < 0;
 
             Text = "Cosmo Media Player Pro";
             BackColor = Color.Black;
@@ -195,22 +198,25 @@ namespace CosmoPlayer
             {
                 var menu = new ContextMenuStrip();
                 ConfigurePlayback(menu);
+                LoadCover();
                 tray = new NotifyIcon { Icon = SystemIcons.Application, Text = Text,
                     ContextMenuStrip = menu, Visible = true };
                 Disposed += (s, e) => { tray.Dispose(); menu.Dispose(); };
                 Shown += (s, e) =>
                 {
-                    if (!DesktopLayer.Attach(Handle))
+                    if (!DesktopLayer.Attach(Handle, SpanBounds()))
                     {
                         MessageBox.Show("Could not attach Cosmo behind the desktop icons. Restart Cosmo after Explorer is ready.");
                         Close();
                         return;
                     }
                     FormClosed += (sender, args2) => desktopInput?.Dispose();
+                    ShowFirstRunHint();
                     fitTimer = new Timer { Interval = 750 };
                     fitTimer.Tick += async (sender, args2) =>
                     {
-                        if (!DesktopLayer.Fit(Handle)) { Close(); return; }
+                        ApplyPendingCover();
+                        if (!DesktopLayer.Fit(Handle, SpanBounds())) { Close(); return; }
                         if (web?.CoreWebView2 != null) SendDisplays();
                         await UpdatePlayback();
                     };
@@ -246,7 +252,8 @@ namespace CosmoPlayer
         private void SendDisplays()
         {
             if (!span) return;
-            var desktop = SystemInformation.VirtualScreen;
+            // Positions are relative to the wallpaper's own area: one display, or all of them.
+            var desktop = SpanBounds();
             var displays = Array.ConvertAll(Screen.AllScreens, screen =>
             {
                 var b = screen.Bounds;
@@ -516,6 +523,8 @@ namespace CosmoPlayer
                 }
                 // Not inside this event handler: a modal dialog here would re-enter WebView2.
                 if (cmd == "pickimage") { BeginInvoke((Action)PickBackground); return; }
+                // Which displays the wallpaper covers, chosen in the settings panel.
+                if (cmd != null && cmd.StartsWith("span:")) { pendingCover = cmd; ApplyPendingCover(); return; }
                 if (cmd != null && cmd.StartsWith("hit:")) { controlRects = cmd.Substring(4); desktopInput?.SetControls(controlRects); return; }
                 media?.Command(cmd);
             };

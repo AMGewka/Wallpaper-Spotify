@@ -295,7 +295,8 @@ window.CosmoSettings = (function () {
     if (selected && displayKeys.indexOf(k) >= 0) {
       var saved = layouts[selected.id] || {};
       if (k in saved) return typed(k, saved[k]);
-      if (!selected.primary || k !== 'playerscale') return DEF[k].d;
+      // Nothing saved for this display: the primary one keeps the values chosen before displays existed.
+      if (!selected.primary) return DEF[k].d;
     }
     return typed(k, k in store.ov ? store.ov[k] : (k in store.we ? store.we[k] : DEF[k].d));
   }
@@ -623,7 +624,8 @@ window.CosmoSettings = (function () {
       });
     }
     page.textContent = '';
-    if (t.id === 'player' && displays && displays.screens.length > 1) page.appendChild(displayRow());
+    // Several displays (App Edition, stand-alone): which one, and whether the wallpaper covers only that one.
+    if (t.id === 'general' && displays && displays.screens.length > 1) { page.appendChild(displayRow()); page.appendChild(coverRow()); }
     curRows().forEach(function (k) { page.appendChild(k.charAt(0) === '#' ? note(k.slice(1)) : row(k)); });
     page.classList.remove('swap');
     void page.offsetWidth;                                 // restart the short fade
@@ -765,10 +767,35 @@ window.CosmoSettings = (function () {
   // the stage and convert native pixels to fractions of the WebView viewport.
   var displays, selected, preferred = '';
   var layouts = {}, displayKeys = ['playerscale', 'playerx', 'playery'];
+  // 'one': the wallpaper is on the chosen display only; 'all': one scene across every display,
+  // with the player, clock and lyrics on the chosen one. The host program moves its window accordingly.
+  var cover = 'one';
+  function tellHost() {
+    try { window.chrome.webview.postMessage('span:' + cover + ':' + (preferred || '')); } catch (e) { /* no host */ }
+  }
   function chooseDisplay(id) {
     preferred = id;
     try { localStorage.setItem('cosmo.span.display', id); } catch (e) {}
+    tellHost();
     fitDisplay();
+  }
+  function chooseCover(c) {
+    cover = c;
+    try { localStorage.setItem('cosmo.span.cover', c); } catch (e) {}
+    tellHost();
+    renderPage();
+  }
+  function coverRow() {
+    var r = el('div', 'st-row'), seg = el('div', 'st-seg');
+    r.appendChild(el('span', 'st-lab', { en: 'Wallpaper on', ko: '배경 범위', zh: '壁纸范围' }[lang]));
+    [['one', { en: 'This display', ko: '이 화면만', zh: '仅此显示器' }], ['all', { en: 'All displays', ko: '모든 화면', zh: '所有显示器' }]].forEach(function (o) {
+      var b = el('button', o[0] === cover ? 'on' : '', o[1][lang]);
+      b.type = 'button';
+      b.onclick = function () { chooseCover(o[0]); };
+      seg.appendChild(b);
+    });
+    r.appendChild(seg);
+    return r;
   }
   function fitDisplay() {
     var stage = document.getElementById('stage');
@@ -781,17 +808,19 @@ window.CosmoSettings = (function () {
     stage.style.width = 100 * w + '%';
     stage.style.height = 100 * h + '%';
     root.style.setProperty('--b', 'min(' + w + 'vw, ' + 1.7778 * h + 'vh)');
+    if (window.Character && window.Character.setArea) window.Character.setArea(s.x / displays.w, s.y / displays.h, w, h);
     C.apply(props(displayKeys));
     renderPage();
     if (isOpen) place(true);
   }
   function displayRow() {
     var r = el('div', 'st-row'), seg = el('div', 'st-seg');
-    r.appendChild(el('span', 'st-lab', { en: 'Display', ko: '화면', zh: '显示器' }[lang]));
-    seg.style.flexWrap = 'wrap';
+    // The row names the chosen display's size; the buttons are just numbers, so three or four fit on one line.
+    r.appendChild(el('span', 'st-lab', { en: 'Display', ko: '화면', zh: '显示器' }[lang] + (selected ? '  ·  ' + selected.w + '×' + selected.h : '')));
     displays.screens.forEach(function (s, i) {
-      var b = el('button', s === selected ? 'on' : '', (i + 1) + ' · ' + s.w + '×' + s.h);
+      var b = el('button', s === selected ? 'on' : '', String(i + 1) + (s.primary ? ' ★' : ''));
       b.type = 'button';
+      b.title = s.w + '×' + s.h;
       b.setAttribute('aria-pressed', String(s === selected));
       b.onclick = function () { chooseDisplay(s.id); };
       seg.appendChild(b);
@@ -805,6 +834,8 @@ window.CosmoSettings = (function () {
     if (!displays) {
       try { preferred = localStorage.getItem('cosmo.span.display') || ''; } catch (e) {}
       try { layouts = JSON.parse(localStorage.getItem('cosmo.span.layouts')) || {}; } catch (e) {}
+      try { cover = localStorage.getItem('cosmo.span.cover') === 'all' ? 'all' : 'one'; } catch (e) {}
+      tellHost();                                          // the choice kept here is the one that counts
       var stage = document.getElementById('stage'), rig = document.getElementById('rig');
       stage.classList.add('display');
       ['clock', 'lyrics'].forEach(function (id) { stage.appendChild(document.getElementById(id)); });

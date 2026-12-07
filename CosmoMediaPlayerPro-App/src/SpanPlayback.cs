@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Win32;
 
 namespace CosmoPlayer
 {
@@ -22,11 +23,69 @@ namespace CosmoPlayer
         private readonly Dictionary<string, Bitmap> frozen = new Dictionary<string, Bitmap>();
         private bool firstFrame = true;
         private static string RulesPath => Path.Combine(UserDir, "span-playback.txt");
-        private static string LabelFor(string en, string es) =>
-            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? es : en;
+        /// <summary>A tray text in the Windows display language: English, Korean, Chinese or Spanish.</summary>
+        private static string LabelFor(string en, string ko, string zh, string es)
+        {
+            switch (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
+            {
+                case "ko": return ko;
+                case "zh": return zh;
+                case "es": return es;
+                default: return en;
+            }
+        }
 
-        private string Caption(Playback mode) => mode == Playback.Stop ? LabelFor("Stop all", "Detener todo") : mode == Playback.PauseAll ? LabelFor("Pause all", "Pausar todo") :
-            mode == Playback.Pause ? LabelFor("Pause", "Pausar") : LabelFor("Keep running", "Seguir animando");
+        private string Caption(Playback mode) =>
+            mode == Playback.Stop ? LabelFor("Stop all", "모두 중지", "全部停止", "Detener todo") :
+            mode == Playback.PauseAll ? LabelFor("Pause all", "모두 일시정지", "全部暂停", "Pausar todo") :
+            mode == Playback.Pause ? LabelFor("Pause", "일시정지", "暂停", "Pausar") :
+            LabelFor("Keep running", "계속 실행", "继续运行", "Seguir animando");
+
+        // "Start with Windows": one value under the current user's Run key, nothing else.
+        private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "CosmoMediaPlayerPro";
+        private static string RunCommand => "\"" + Application.ExecutablePath + "\"";
+
+        private static bool StartsWithWindows()
+        {
+            try
+            {
+                using (var key = Registry.CurrentUser.OpenSubKey(RunKey))
+                    return string.Equals(key?.GetValue(RunName) as string, RunCommand, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
+        }
+
+        private static void SetStartsWithWindows(bool on)
+        {
+            try
+            {
+                using (var key = Registry.CurrentUser.CreateSubKey(RunKey))
+                {
+                    if (on) key.SetValue(RunName, RunCommand);
+                    else key.DeleteValue(RunName, false);
+                }
+            }
+            catch (Exception ex) { Log.Write("start with Windows: " + ex.Message); }
+        }
+
+        /// <summary>The first time only: nothing opens when the wallpaper starts, so say where it went.</summary>
+        private void ShowFirstRunHint()
+        {
+            try
+            {
+                string marker = Path.Combine(UserDir, "tray-hint-shown");
+                if (File.Exists(marker)) return;
+                Directory.CreateDirectory(UserDir);
+                File.WriteAllText(marker, "");
+                tray.ShowBalloonTip(8000, Text, LabelFor(
+                    "Cosmo is running as your wallpaper. Right-click this icon for the pause rules, to start it with Windows, or to exit.",
+                    "Cosmo가 배경화면으로 실행 중입니다. 이 아이콘을 우클릭하면 일시정지 규칙, Windows 시작 시 실행, 종료가 있습니다.",
+                    "Cosmo 正在作为壁纸运行。右键单击此图标可设置暂停规则、开机启动或退出。",
+                    "Cosmo se está ejecutando como fondo de pantalla. Haz clic derecho en este icono para las reglas de pausa, iniciar con Windows o salir."),
+                    ToolTipIcon.Info);
+            }
+            catch (Exception ex) { Log.Write("first-run hint: " + ex.Message); }
+        }
 
         private Playback[] Rules(Screen screen)
         {
@@ -45,7 +104,65 @@ namespace CosmoPlayer
                     lines.Add(entry.Key + "|" + string.Join("|", entry.Value));
                 File.WriteAllLines(RulesPath, lines);
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, Text); }
+            catch (Exception ex) { Log.Write("saving playback rules: " + ex.Message); }
+        }
+
+        // The wallpaper is on one display (the one the settings panel names; the primary when that
+        // one is not connected) or on all of them as one continuous scene.
+        private bool oneDisplay = true;
+        private string displayName, pendingCover;
+        private static string CoverPath => Path.Combine(UserDir, "span-display.txt");
+
+        private Screen[] SpanScreens()
+        {
+            var all = Screen.AllScreens;
+            if (!oneDisplay) return all;
+            return new[] { Array.Find(all, s => s.DeviceName == displayName) ?? Screen.PrimaryScreen };
+        }
+
+        private Rectangle SpanBounds() => oneDisplay ? SpanScreens()[0].Bounds : SystemInformation.VirtualScreen;
+
+        /// <summary>The last choice, so the window starts in the right place before the page has loaded.</summary>
+        private void LoadCover()
+        {
+            try
+            {
+                if (!File.Exists(CoverPath)) return;
+                var lines = File.ReadAllLines(CoverPath);
+                if (lines.Length > 0) oneDisplay = lines[0] != "all";
+                displayName = lines.Length > 1 && lines[1].Length > 0 ? lines[1] : null;
+            }
+            catch (Exception ex) { Log.Write("reading display choice: " + ex.Message); }
+        }
+
+        /// <summary>Applies "span:one:&lt;display&gt;" / "span:all:&lt;display&gt;" from the page, between two playback changes.</summary>
+        private void ApplyPendingCover()
+        {
+            if (pendingCover == null || changing || fadingOut) return;
+            var parts = pendingCover.Split(new[] { ':' }, 3);
+            pendingCover = null;
+            if (parts.Length < 2) return;
+            bool one = parts[1] != "all";
+            string name = parts.Length > 2 && parts[2].Length > 0 ? parts[2] : null;
+            bool same = one == oneDisplay && (!one || name == displayName);
+            oneDisplay = one;
+            displayName = name;
+            if (same) return;
+            try
+            {
+                Directory.CreateDirectory(UserDir);
+                File.WriteAllLines(CoverPath, new[] { one ? "one" : "all", name ?? "" });
+            }
+            catch (Exception ex) { Log.Write("saving display choice: " + ex.Message); }
+            Log.Write("wallpaper covers: " + (one ? (name ?? "the primary display") : "all displays"));
+            // Still frames and the current playback state belong to the old layout.
+            foreach (var box in covers.Values) box.Dispose();
+            covers.Clear();
+            candidate = current = null;
+            lastDisplays = null;
+            if (!span || !IsHandleCreated) return;
+            DesktopLayer.Fit(Handle, SpanBounds());
+            if (web?.CoreWebView2 != null) SendDisplays();
         }
 
         private void ConfigurePlayback(ContextMenuStrip menu)
@@ -71,15 +188,22 @@ namespace CosmoPlayer
             }
             catch (Exception ex) { Log.Write("reading playback rules: " + ex.Message); }
 
-            menu.Items.Add(LabelFor("Exit Cosmo", "Salir de Cosmo"), null, (s, e) => Close());
+            // The last three entries stay; the rule groups above them are rebuilt each time the menu opens.
+            var autostart = new ToolStripMenuItem(LabelFor("Start with Windows", "Windows 시작 시 실행", "开机时启动", "Iniciar con Windows"));
+            autostart.Click += (s, e) => SetStartsWithWindows(!StartsWithWindows());
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(autostart);
+            menu.Items.Add(LabelFor("Exit Cosmo", "Cosmo 종료", "退出 Cosmo", "Salir de Cosmo"), null, (s, e) => Close());
             menu.Opening += (s, e) =>
             {
-                while (menu.Items.Count > 1) { var old = menu.Items[0]; menu.Items.RemoveAt(0); old.Dispose(); }
+                autostart.Checked = StartsWithWindows();
+                while (menu.Items.Count > 3) { var old = menu.Items[0]; menu.Items.RemoveAt(0); old.Dispose(); }
                 foreach (int kind in new[] { 0, 1, 2 })
                 {
-                    var group = new ToolStripMenuItem(kind == 2 ? LabelFor("Full screen · browsers and video", "Pantalla completa · navegadores y video") :
-                        kind == 1 ? LabelFor("Full screen · games and other apps", "Pantalla completa · juegos y otras apps") :
-                        LabelFor("Maximized window", "Ventana maximizada"));
+                    var group = new ToolStripMenuItem(
+                        kind == 2 ? LabelFor("Full screen · browsers and video", "전체 화면 · 브라우저와 영상", "全屏 · 浏览器和视频", "Pantalla completa · navegadores y video") :
+                        kind == 1 ? LabelFor("Full screen · games and other apps", "전체 화면 · 게임과 기타 앱", "全屏 · 游戏和其他应用", "Pantalla completa · juegos y otras apps") :
+                        LabelFor("Maximized window", "최대화된 창", "最大化窗口", "Ventana maximizada"));
                     foreach (var screen in Screen.AllScreens)
                     {
                         var pair = Rules(screen);
@@ -215,9 +339,9 @@ namespace CosmoPlayer
         private async Task UpdatePlayback()
         {
             if (changing || fadingOut || tray.ContextMenuStrip.Visible) return;
-            var screens = Screen.AllScreens;
+            var screens = SpanScreens();
             var modes = Evaluate(screens);
-            var desktop = SystemInformation.VirtualScreen;
+            var desktop = SpanBounds();
             var areas = screens.Select(s => { var r = s.Bounds; r.Offset(-desktop.X, -desktop.Y); return r; }).ToArray();
             string key = string.Join(";", screens.Select((s, i) => s.DeviceName + areas[i] + modes[i]));
             if (candidate != key) { candidate = key; return; }
@@ -259,7 +383,7 @@ namespace CosmoPlayer
                         Controls.Add(web);
                         web.SendToBack();
                         Native.ShowWindow(Handle, 4);
-                        DesktopLayer.Fit(Handle);
+                        DesktopLayer.Fit(Handle, SpanBounds());
                     }
                     if (web.CoreWebView2 == null)
                     {

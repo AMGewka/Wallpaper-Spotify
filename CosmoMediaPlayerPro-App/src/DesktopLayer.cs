@@ -21,7 +21,7 @@ namespace CosmoPlayer
         private static IntPtr parent, icons;
         private static IntPtr Find(IntPtr root, string cls) => FindWindowEx(root, IntPtr.Zero, cls, null);
 
-        public static bool Attach(IntPtr window)
+        public static bool Attach(IntPtr window, System.Drawing.Rectangle area)
         {
             var progman = Find(IntPtr.Zero, "Progman");
             if (progman == IntPtr.Zero) return false;
@@ -56,15 +56,15 @@ namespace CosmoPlayer
             long style = Native.GetWindowLongPtr(window, Native.GWL_STYLE).ToInt64();
             Native.SetWindowLongPtr(window, Native.GWL_STYLE, new IntPtr((style & ~Native.WS_POPUP) | Native.WS_CHILD));
             Native.SetParent(window, parent);
-            return Fit(window);
+            return Fit(window, area);
         }
 
-        public static bool Fit(IntPtr window)
+        /// <summary>Keeps the window on the given part of the desktop (screen coordinates), right under the icons.</summary>
+        public static bool Fit(IntPtr window, System.Drawing.Rectangle d)
         {
             if (Native.GetParent(window) != parent || !GetWindowRect(parent, out var p) ||
                 !GetWindowRect(window, out var r)) return false;
             if (icons != IntPtr.Zero && Native.GetParent(icons) != parent) return false;
-            var d = SystemInformation.VirtualScreen;
             if (r.Left == d.Left && r.Top == d.Top && r.Right == d.Right && r.Bottom == d.Bottom &&
                 (icons == IntPtr.Zero || GetWindow(window, 3 /* GW_HWNDPREV */) == icons)) return true;
             return Native.SetWindowPos(window, icons, d.Left - p.Left, d.Top - p.Top,

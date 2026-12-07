@@ -87,8 +87,6 @@
     var mood = settings.mood;
     // Nothing playing: there is no album to take colors from, so the user picks light or dark.
     if (mood === 'auto' && p === P.DEFAULT && settings.idleDark) mood = 'dark';
-    // The character picture is dark: light glass would sit on it like a gray slab.
-    if (mood === 'auto' && settings.bgMode === 'character') mood = 'dark';
     if (mood === 'light') {
       bg = P.mix(bg, [255, 255, 255], 0.8);
       if (P.lum(bg) < 0.86) bg = P.mix(bg, [255, 255, 255], 0.5);

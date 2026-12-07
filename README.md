@@ -4,15 +4,18 @@ Wallpapers for [Wallpaper Engine](https://store.steampowered.com/app/431960/Wall
 
 | Wallpaper | What it is | Get it |
 | --- | --- | --- |
-| [Cosmo Media Player Pro – App Edition](CosmoMediaPlayerPro-App) | Media player wallpaper with working play / pause / next / previous buttons, real audio capture, an in-wallpaper settings panel and an animated character | [Latest release](https://github.com/cosmolabs-kr/Wallpaper/releases/latest) |
+| [Cosmo Media Player Pro – App Edition](CosmoMediaPlayerPro-App) | Media player wallpaper with working play / pause / next / previous buttons, real audio capture, an in-wallpaper settings panel and an animated character. **Runs on its own – Wallpaper Engine is not needed** | [Latest release](https://github.com/cosmolabs-kr/Wallpaper/releases/latest) |
 
 ![Cosmo Media Player Pro](CosmoMediaPlayerPro-App/preview.gif)
 
-The web edition of Cosmo Media Player Pro (no media buttons, installs with one click) is on the Steam Workshop:
+Since Wallpaper Engine 2.8.52 (December 2026), Wallpaper Engine no longer runs application wallpapers, so from 1.4.0 the App Edition is a stand-alone program: start `CosmoPlayer.exe` and it becomes the desktop wallpaper, beneath the icons.
+
+The web edition of Cosmo Media Player Pro (no media buttons, runs inside Wallpaper Engine, installs with one click) is on the Steam Workshop:
 <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
 ## Changes
 
+- **App Edition 1.4.0** – stand-alone desktop wallpaper (no Wallpaper Engine): attaches beneath the desktop icons, notification area menu, choice of display (one display or all as one scene), pause rules per display, start with Windows; contributed in large part by [Muczak](https://github.com/Muczak)
 - **App Edition 1.3.0** – new tabbed settings panel beside the card (the same as in the Workshop version), six background styles (Silk, Aurora, Bloom, Waves, Nebula, Gradient), color palettes, brightness / saturation / contrast / vignette / grain, particle amount and speed, glass opacity, frame rate limit
 - **App Edition 1.2.0** – animated character (wind, nod to the beat, blink, beat light, headphone equalizer) over the silk or your own background image, online track info panel and HD covers (iTunes / Deezer), analyzer layouts, spectrum styles, compact player; settings panel opens on the right
 - **App Edition 1.1.1** – follows Wallpaper Engine's pause rules (stops drawing while paused)

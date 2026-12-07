@@ -137,7 +137,7 @@ window.Lyrics = (function () {
     swapTimer = setTimeout(function () {
       curEl.textContent = text || '♪';
       curEl.style.setProperty('--p', '0%');
-      nextEl.textContent = nextText(i);
+      nextEl.textContent = lines ? nextText(i) : '';        // the lyrics may have been cleared meanwhile
       curEl.classList.remove('swap');
     }, 200);
     box.classList.add('on');
