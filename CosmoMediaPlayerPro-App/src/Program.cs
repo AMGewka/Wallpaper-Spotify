@@ -168,6 +168,7 @@ namespace CosmoPlayer
             span = !windowed && !IsHosted && cmd.IndexOf("--fullscreen", StringComparison.OrdinalIgnoreCase) < 0;
 
             Text = "Cosmo Media Player Pro";
+            Icon = AppIcon(new Size(32, 32));
             BackColor = Color.Black;
             StartPosition = FormStartPosition.Manual;
             if (windowed && hostWindow == IntPtr.Zero)
@@ -199,7 +200,7 @@ namespace CosmoPlayer
                 var menu = new ContextMenuStrip();
                 ConfigurePlayback(menu);
                 LoadCover();
-                tray = new NotifyIcon { Icon = SystemIcons.Application, Text = Text,
+                tray = new NotifyIcon { Icon = AppIcon(SystemInformation.SmallIconSize), Text = Text,
                     ContextMenuStrip = menu, Visible = true };
                 Disposed += (s, e) => { tray.Dispose(); menu.Dispose(); };
                 Shown += (s, e) =>
@@ -231,6 +232,17 @@ namespace CosmoPlayer
                 catch (Exception ex) { ShowError(ex); }
             };
             FormClosed += (s, e) => { fitTimer?.Dispose(); audio?.Dispose(); };
+        }
+
+        /// <summary>The program's icon at (about) the given size; the file holds 16 to 256 pixels.</summary>
+        private static Icon AppIcon(Size size)
+        {
+            try
+            {
+                using (var stream = typeof(MainForm).Assembly.GetManifestResourceStream("app.ico"))
+                    return new Icon(stream, size);
+            }
+            catch { return SystemIcons.Application; }
         }
 
         public bool IsHosted => hostWindow != IntPtr.Zero;

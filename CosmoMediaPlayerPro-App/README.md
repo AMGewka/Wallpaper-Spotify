@@ -18,6 +18,10 @@ A media player wallpaper for Windows with **working media buttons**.
 
 The web edition of the same wallpaper (no media buttons) is on the Steam Workshop and runs inside Wallpaper Engine: <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
+## New in 1.4.1
+
+- The program has its own icon (the CosmoLoop symbol): on the executable and in the notification area.
+
 ## New in 1.4.0
 
 - **Stand-alone desktop wallpaper.** Starting the program puts it beneath the desktop icons; no Wallpaper Engine. An icon in the notification area holds its menu.
