@@ -113,9 +113,11 @@ window.CosmoSettings = (function () {
   if (APP) {
     DEF.bgimage = { t: 'f', d: '' };
     DEF.bgdim.need = DEF.bgblur.need = 'bgimage';
-    DEF.updatecheck = { t: 'b', d: true };
+    // 'auto': a newer release is downloaded, checked and installed, and the program restarts;
+    // 'notify': a dot on the gear and a button in this panel; 'off': GitHub is not asked at all.
+    DEF.updatemode = { t: 'c', d: 'auto', o: ['auto', 'notify', 'off'] };
     TABS[0].subs[3].rows = ['bgimage', 'bgdim', 'bgblur', '#imageApp'];
-    TABS[6].rows = ['language', 'trackinfo', 'hdcover', 'updatecheck', 'fpslimit', 'uiscale', '#generalApp'];
+    TABS[6].rows = ['language', 'trackinfo', 'hdcover', 'updatemode', 'fpslimit', 'uiscale', '#generalApp'];
   }
 
   /* ───────── Words ───────── */
@@ -236,18 +238,18 @@ window.CosmoSettings = (function () {
     }
   };
   // Words only the App Edition shows.
-  L.en.k.bgimage = 'Background image'; L.en.k.updatecheck = 'Check for updates';
+  L.en.k.bgimage = 'Background image'; L.en.k.updatemode = 'Updates'; L.en.o['updatemode:auto'] = 'Automatic'; L.en.o['updatemode:notify'] = 'Notify'; L.en.o['updatemode:off'] = 'Off'; L.en.updating = 'Updating to ';
   L.en.pick = 'Choose…'; L.en.clear = 'Clear'; L.en.update = 'Update available: ';
   L.en.note.imageApp = 'Your own picture replaces the animated background. The character can stand in front of it.';
-  L.en.note.generalApp = 'Online track info asks iTunes and Deezer by title and artist; the update check asks github.com. These settings are kept on this PC.';
-  L.ko.k.bgimage = '배경 이미지'; L.ko.k.updatecheck = '업데이트 확인';
+  L.en.note.generalApp = 'Online track info asks iTunes and Deezer by title and artist; the update check asks github.com, and with Automatic a newer version is downloaded from the GitHub releases of this project and installed. These settings are kept on this PC.';
+  L.ko.k.bgimage = '배경 이미지'; L.ko.k.updatemode = '업데이트'; L.ko.o['updatemode:auto'] = '자동 설치'; L.ko.o['updatemode:notify'] = '알림만'; L.ko.o['updatemode:off'] = '끔'; L.ko.updating = '업데이트 중: ';
   L.ko.pick = '선택…'; L.ko.clear = '지우기'; L.ko.update = '새 버전 있음: ';
   L.ko.note.imageApp = '사용자 이미지는 움직이는 배경 대신 쓰입니다. 캐릭터는 그 앞에 설 수 있습니다.';
-  L.ko.note.generalApp = '온라인 곡 정보는 제목과 가수로 iTunes와 Deezer에, 업데이트 확인은 github.com에 물어봅니다. 설정은 이 PC에 저장됩니다.';
-  L.zh.k.bgimage = '背景图片'; L.zh.k.updatecheck = '检查更新';
+  L.ko.note.generalApp = '온라인 곡 정보는 제목과 가수로 iTunes와 Deezer에, 업데이트 확인은 github.com에 물어보며, "자동 설치"면 새 버전을 이 프로젝트의 GitHub 릴리스에서 내려받아 설치합니다. 설정은 이 PC에 저장됩니다.';
+  L.zh.k.bgimage = '背景图片'; L.zh.k.updatemode = '更新'; L.zh.o['updatemode:auto'] = '自动安装'; L.zh.o['updatemode:notify'] = '仅通知'; L.zh.o['updatemode:off'] = '关闭'; L.zh.updating = '正在更新：';
   L.zh.pick = '选择…'; L.zh.clear = '清除'; L.zh.update = '有新版本：';
   L.zh.note.imageApp = '您自己的图片会代替动态背景。角色可以站在图片前面。';
-  L.zh.note.generalApp = '在线曲目信息会按标题和歌手查询 iTunes 和 Deezer；检查更新会访问 github.com。设置保存在本机。';
+  L.zh.note.generalApp = '在线曲目信息会按标题和歌手查询 iTunes 和 Deezer；检查更新会访问 github.com；选择“自动安装”时会从本项目的 GitHub 发布页下载并安装新版本。设置保存在本机。';
 
   // Web edition: where the App Edition is. (A web wallpaper cannot open a browser, so it is an address to read.)
   L.en.gh = ['App Edition on GitHub (free)', 'Working play / pause / previous / next buttons and real audio capture. Application wallpapers are not allowed on the Workshop, so it lives on GitHub.'];
@@ -271,6 +273,8 @@ window.CosmoSettings = (function () {
       if (!raw.ov && !raw.we) Object.keys(raw).forEach(function (k) { if (DEF[k] && raw[k] !== null && typeof raw[k] !== 'object') store.ov[k] = raw[k]; });
     }
   } catch (e) { /* no storage: the panel still works for this run */ }
+  // Before 1.4.2 this was an on/off "Check for updates": off stays off.
+  if (APP && store.ov.updatecheck === false && !('updatemode' in store.ov)) store.ov.updatemode = 'off';
   Object.keys(store.ov).forEach(function (k) { if (!DEF[k]) delete store.ov[k]; });
   var saveTimer = 0;
   function saveSoon() {
@@ -385,6 +389,7 @@ window.CosmoSettings = (function () {
 
   var panel = el('div'), page, tabsEl, subsEl, titleEl, closeEl, resetTabEl, resetAllEl;
   var newVersion = '';                                     // App Edition: set when GitHub has a newer release
+  var updateState = '';                                    // '' | 'busy' (being installed) | 'failed' (could not: offer the release page)
   panel.id = 'settings';
   var updaters = [];                                       // one per control on the page: sets it from the stored value
 
@@ -666,9 +671,13 @@ window.CosmoSettings = (function () {
     closeEl.addEventListener('click', close);
     head.appendChild(titleEl);
     if (newVersion) {
-      var up = el('button', 'st-update', T.update + newVersion);
+      // A click installs it; if that is not possible (or already failed), it opens the release page instead.
+      var up = el('button', 'st-update', (updateState === 'busy' ? T.updating : T.update) + newVersion);
       up.type = 'button';
-      up.addEventListener('click', function () { window.chrome.webview.postMessage('openrelease'); });
+      up.addEventListener('click', function () {
+        if (updateState === 'busy') return;
+        window.chrome.webview.postMessage(updateState === 'failed' ? 'openrelease' : 'update');
+      });
       head.appendChild(up);
     }
     head.appendChild(closeEl);
@@ -869,21 +878,32 @@ window.CosmoSettings = (function () {
     };
     var checkedAt = 0;
     window.cosmoCheckUpdate = function (force) {
-      if (!eff('updatecheck') || !window.__cosmoVersion || (!force && Date.now() - checkedAt < 6 * 3600 * 1000)) return;
+      if (eff('updatemode') === 'off' || !window.__cosmoVersion || (!force && Date.now() - checkedAt < 6 * 3600 * 1000)) return;
       checkedAt = Date.now();
       fetch('https://api.github.com/repos/cosmolabs-kr/Wallpaper/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           var tag = j && j.tag_name;
           if (!tag || !newer(tag, window.__cosmoVersion)) return;
+          var first = newVersion !== String(tag);
           newVersion = String(tag);
           var gear = document.getElementById('gearBtn');
           if (gear) gear.classList.add('has-update');
           build();
+          // Automatic: ask the host program to install it - once per version found, so a failed
+          // attempt is not repeated every hour (the notice stays, and the next start tries again).
+          if (first && eff('updatemode') === 'auto') window.chrome.webview.postMessage('update');
         })
         .catch(function () { /* offline: try again next time */ });
     };
     setInterval(function () { window.cosmoCheckUpdate(); }, 3600 * 1000);
+    // What the host program says about an update it was asked to install.
+    window.chrome.webview.addEventListener('message', function (event) {
+      var t = event.data && event.data.t;
+      if (t !== 'updating' && t !== 'updatefailed') return;
+      updateState = t === 'updating' ? 'busy' : 'failed';
+      build();
+    });
     if (window.__cosmoVersion) window.cosmoCheckUpdate();
   }
 

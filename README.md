@@ -17,6 +17,7 @@ For Wallpaper Engine users there is also a separate web edition (no media button
 
 ## Changes
 
+- **App Edition 1.4.2** – automatic updates: a newer release is downloaded, checked against its checksum, installed and started; can be set to notify only or off
 - **App Edition 1.4.1** – program icon (the CosmoLoop symbol) on the executable and in the notification area
 - **App Edition 1.4.0** – stand-alone desktop wallpaper (no Wallpaper Engine): attaches beneath the desktop icons, notification area menu, choice of display (one display or all as one scene), pause rules per display, start with Windows; contributed in large part by [Muczak](https://github.com/Muczak)
 

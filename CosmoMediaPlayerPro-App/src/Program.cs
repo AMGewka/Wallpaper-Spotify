@@ -18,6 +18,7 @@ namespace CosmoPlayer
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            SelfUpdate.OnStart(args);
             // --host: stand in for Wallpaper Engine. Opens a plain window and starts a second
             // copy of this program inside it, the same way Wallpaper Engine does.
             if ((Environment.CommandLine ?? "").IndexOf("--host", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -103,6 +104,7 @@ namespace CosmoPlayer
                 }
             }
             else Application.Run(form);
+            SelfUpdate.StartSuccessor();
         }
     }
 
@@ -526,6 +528,8 @@ namespace CosmoPlayer
                     Post("{\"t\":\"version\",\"v\":" + Json.Str(Application.ProductVersion) + "}");
                     return;
                 }
+                // Install the latest release (the page asks: automatic updates, or the notice was clicked).
+                if (cmd == "update") { BeginInvoke((Action)StartUpdate); return; }
                 // "Update available" button. Only ever this one fixed address.
                 if (cmd == "openrelease")
                 {

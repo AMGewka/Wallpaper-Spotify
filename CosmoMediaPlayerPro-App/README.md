@@ -18,6 +18,10 @@ A media player wallpaper for Windows with **working media buttons**.
 
 The web edition of the same wallpaper (no media buttons) is on the Steam Workshop and runs inside Wallpaper Engine: <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
+## New in 1.4.2
+
+- **Automatic updates.** When a newer release is out, the program downloads it, checks it, replaces its own files and restarts - a few seconds, settings kept. Settings → General → *Updates* switches between *Automatic*, *Notify* (a dot on the gear and a button in the settings panel, as before) and *Off*.
+
 ## New in 1.4.1
 
 - The program has its own icon (the CosmoLoop symbol): on the executable and in the notification area.
@@ -59,7 +63,7 @@ The stand-alone desktop mode, the display handling and the pause rules were cont
 
 To have it start with Windows, right-click that icon and tick **Start with Windows**.
 
-**Update:** right-click the icon → **Exit Cosmo**, replace the folder's contents with the new release, start it again. Your settings are kept.
+**Update:** from 1.4.2 the program updates itself (see *Updates* in Settings → General). To do it by hand: right-click the icon → **Exit Cosmo**, replace the folder's contents with the new release, start it again. Your settings are kept either way.
 
 **Remove:** untick **Start with Windows**, exit, delete the folder. Settings are in `%LOCALAPPDATA%\CosmoPlayer`; delete that too if you want nothing left.
 
@@ -85,7 +89,8 @@ This is a program, not a web page, and it does a few things you should know abou
 - It **listens to what your default output device is playing** (loopback capture) to draw the spectrum. The audio is analysed in memory only.
 - For the pause rules it looks at **which windows are maximized or full screen and the name of the program they belong to** (to tell browsers and video players from games). No window titles or addresses are read.
 - *Start with Windows* adds one entry for the current user (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`); unticking it removes the entry.
-- Network requests, all of which can be switched off in the settings: the lyrics lookup sends the track title and artist to [lrclib.net](https://lrclib.net) (**Karaoke lyrics**); online track info sends them to iTunes and Deezer (**Online track info**); the update notice asks github.com for the latest release number (**Check for updates**). Nothing else is sent.
+- With *Updates* set to *Automatic* (the default) it **downloads and installs new versions by itself**: only the file `CosmoMediaPlayerPro-App.zip` of the latest release of this repository, over HTTPS, accepted only if it matches the SHA-256 checksum GitHub reports for it and contains a newer version of this program. The files are exchanged in the program's own folder (nothing is installed elsewhere, no administrator rights), and if anything fails the previous files are put back. Set *Updates* to *Notify* or *Off* if you would rather decide yourself. If the folder cannot be written to, it falls back to the notice.
+- Network requests, all of which can be switched off in the settings: the lyrics lookup sends the track title and artist to [lrclib.net](https://lrclib.net) (**Karaoke lyrics**); online track info sends them to iTunes and Deezer (**Online track info**); the update check asks github.com for the latest release, and an automatic update downloads it from there (**Updates**). Nothing else is sent.
 
 Some antivirus products are suspicious of unsigned programs that do the first two of these. The full source is in this repository if you prefer to check or build it yourself.
 
