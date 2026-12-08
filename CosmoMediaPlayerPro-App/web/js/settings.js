@@ -160,6 +160,44 @@ window.CosmoSettings = (function () {
         general: 'Online track info asks iTunes and Deezer by title and artist. These settings are kept on this PC; an option changed in Wallpaper Engine afterwards takes over.'
       }
     },
+    ru: {
+      title: 'Настройки', close: 'Закрыть', resetTab: 'Сбросить вкладку', resetAll: 'Сбросить всё', again: 'Нажмите ещё раз для сброса', reset: 'По умолчанию',
+      tab: { bg: 'Фон', char: 'Персонаж', player: 'Плеер', audio: 'Анализатор', lyrics: 'Текст песни', clock: 'Часы', general: 'Общие' },
+      sub: { style: 'Стиль', color: 'Цвета', fx: 'Эффекты', image: 'Изображение' },
+      k: {
+        bgstyle: 'Стиль фона', flowintensity: 'Интенсивность движения', flowspeed: 'Скорость', bgscale: 'Размер узора', bgangle: 'Направление', mouseinteract: 'Реакция на мышь',
+        bgpalette: 'Палитра', bghue: 'Оттенок', colormood: 'Цветовая тема', idletheme: 'При отсутствии музыки', fixedaccent: 'Фиксированный цвет акцента', accentcolor: 'Цвет акцента',
+        bgbright: 'Яркость', bgsat: 'Насыщенность', bgcontrast: 'Контрастность', bgvignette: 'Виньетка', bggrain: 'Зернистость', particles: 'Парящие частицы',
+        particleamount: 'Количество частиц', particlespeed: 'Скорость частиц', quality: 'Качество рендеринга', bgdim: 'Затемнение изображения', bgblur: 'Размытие изображения',
+        character: 'Показывать персонажа', charwind: 'Сила ветра', charnod: 'Кивки в такт музыке', charlight: 'Подсветка в такт музыке', charblink: 'Моргание', chareq: 'Эквалайзер на наушниках',
+        playerscale: 'Размер', playerx: 'Положение по X', playery: 'Положение по Y', playerstyle: 'Форма', showvinyl: 'Виниловая пластинка', showtimeline: 'Полоса прогресса',
+        glassblur: 'Размытие стекла', glassopacity: 'Непрозрачность стекла', hideidle: 'Скрывать при отсутствии музыки', hidepaused: 'Скрывать при паузе',
+        showspectrum: 'Спектр на карточке', spectrumstyle: 'Стиль спектра', analyzer: 'Панель анализатора', analyzerlayout: 'Вид панели', audioreact: 'Реакция на звук', autogain: 'Автоусиление',
+        lyrics: 'Текст песни в режиме караоке', lyricssize: 'Размер', lyricsy: 'Положение по Y', lyricsoffset: 'Смещение по времени',
+        showclock: 'Показывать часы', clock24h: '24-часовой формат', clockdate: 'Дата', clocksize: 'Размер', clockx: 'Положение по X', clocky: 'Положение по Y', clockfont: 'Шрифт', clockglass: 'Стеклянная подложка',
+        language: 'Язык', trackinfo: 'Информация о треке из интернета', hdcover: 'Обложка высокого качества', fpslimit: 'Частота кадров', uiscale: 'Размер окна настроек'
+      },
+      o: {
+        'bgstyle:silk': 'Шёлк', 'bgstyle:aurora': 'Северное сияние', 'bgstyle:bloom': 'Свечение', 'bgstyle:waves': 'Волны', 'bgstyle:nebula': 'Туманность', 'bgstyle:gradient': 'Градиент',
+        'bgpalette:album': 'Цвета альбома', 'bgpalette:midnight': 'Полночь', 'bgpalette:sunset': 'Закат', 'bgpalette:ocean': 'Океан', 'bgpalette:forest': 'Лес',
+        'bgpalette:neon': 'Неон', 'bgpalette:mono': 'Монохром', 'bgpalette:rose': 'Роза', 'bgpalette:sand': 'Песок', 'bgpalette:ice': 'Лёд', 'bgpalette:custom': 'Свой оттенок',
+        'colormood:auto': 'Авто', 'colormood:light': 'Светлая', 'colormood:dark': 'Тёмная', 'idletheme:light': 'Светлая', 'idletheme:dark': 'Тёмная',
+        'quality:0.35': 'Низкое', 'quality:0.5': 'Среднее', 'quality:0.75': 'Высокое', 'quality:1': 'Ультра',
+        'playerstyle:card': 'Карточка', 'playerstyle:compact': 'Компактный',
+        'spectrumstyle:bars': 'Столбцы', 'spectrumstyle:mirror': 'Зеркальный', 'spectrumstyle:wave': 'Волна', 'spectrumstyle:dots': 'Точки',
+        'analyzerlayout:full': 'Полный', 'analyzerlayout:simple': 'Упрощённый', 'analyzerlayout:spectrum': 'Спектр',
+        'clockfont:default': 'Тонкий', 'clockfont:rounded': 'Жирный', 'clockfont:condensed': 'Узкий', 'clockfont:mono': 'Моноширинный', 'clockfont:serif': 'С засечками',
+        'language:auto': 'Авто', 'language:en': 'English', 'language:ru': 'Русский', 'language:ko': '한국어', 'language:zh': '中文',
+        'fpslimit:0': 'Без ограничений', 'fpslimit:60': '60', 'fpslimit:30': '30'
+      },
+      note: {
+        imageOn: 'Сейчас в качестве фона используется ваше изображение. После его удаления стили и эффекты других разделов снова станут доступны.',
+        imageOff: 'Выберите своё изображение в параметре «Пользовательское фоновое изображение» в настройках Wallpaper Engine. Оно заменит анимированный фон, а персонаж сможет отображаться поверх него.',
+        char: 'Во время воспроизведения музыки персонаж закрывает глаза и кивает в такт. Персонаж может отображаться поверх любого фона, включая ваше изображение.',
+        lyrics: 'Текст песни ищется на lrclib.net по названию трека и имени исполнителя.',
+        general: 'Информация о треке запрашивается в iTunes и Deezer по названию и имени исполнителя. Настройки сохраняются на этом компьютере. Последующие изменения параметров в Wallpaper Engine имеют приоритет.'
+      }
+    },
     ko: {
       title: '설정', close: '닫기', resetTab: '이 탭 초기화', resetAll: '모두 초기화', again: '한 번 더 누르면 초기화', reset: '기본값으로',
       tab: { bg: '배경', char: '캐릭터', player: '플레이어', audio: '분석', lyrics: '가사', clock: '시계', general: '일반' },
@@ -242,6 +280,10 @@ window.CosmoSettings = (function () {
   L.en.pick = 'Choose…'; L.en.clear = 'Clear'; L.en.update = 'Update available: ';
   L.en.note.imageApp = 'Your own picture replaces the animated background. The character can stand in front of it.';
   L.en.note.generalApp = 'Online track info asks iTunes and Deezer by title and artist; the update check asks github.com, and with Automatic a newer version is downloaded from the GitHub releases of this project and installed. These settings are kept on this PC.';
+  L.ru.k.bgimage = 'Фоновое изображение'; L.ru.k.updatemode = 'Обновления'; L.ru.o['updatemode:auto'] = 'Автоматически'; L.ru.o['updatemode:notify'] = 'Только уведомления'; L.ru.o['updatemode:off'] = 'Отключены'; L.ru.updating = 'Обновление до версии ';
+  L.ru.pick = 'Выбрать…'; L.ru.clear = 'Очистить'; L.ru.update = 'Доступно обновление: ';
+  L.ru.note.imageApp = 'Ваше изображение заменяет анимированный фон. Персонаж может отображаться поверх него.';
+  L.ru.note.generalApp = 'Информация о треке запрашивается в iTunes и Deezer по названию и имени исполнителя. Проверка обновлений выполняется через github.com. При автоматическом обновлении новая версия загружается из раздела релизов проекта на GitHub и устанавливается. Настройки сохраняются на этом компьютере.';
   L.ko.k.bgimage = '배경 이미지'; L.ko.k.updatemode = '업데이트'; L.ko.o['updatemode:auto'] = '자동 설치'; L.ko.o['updatemode:notify'] = '알림만'; L.ko.o['updatemode:off'] = '끔'; L.ko.updating = '업데이트 중: ';
   L.ko.pick = '선택…'; L.ko.clear = '지우기'; L.ko.update = '새 버전 있음: ';
   L.ko.note.imageApp = '사용자 이미지는 움직이는 배경 대신 쓰입니다. 캐릭터는 그 앞에 설 수 있습니다.';
@@ -253,8 +295,9 @@ window.CosmoSettings = (function () {
 
   // Web edition: where the App Edition is. (A web wallpaper cannot open a browser, so it is an address to read.)
   L.en.gh = ['App Edition on GitHub (free)', 'Working play / pause / previous / next buttons and real audio capture. Application wallpapers are not allowed on the Workshop, so it lives on GitHub.'];
+  L.ru.gh = ['Версия приложения на GitHub (бесплатно)', 'Работающие кнопки воспроизведения, паузы, переключения на предыдущий и следующий трек, а также прямой захват звука с компьютера. Поскольку публикация обоев-приложений в Мастерской Steam запрещена, эта версия распространяется через GitHub.'];
   L.ko.gh = ['앱 에디션 · GitHub (무료)', '재생·일시정지·이전·다음 버튼이 실제로 동작하고, PC 소리를 직접 캡처합니다. 창작마당에는 응용 프로그램 배경화면을 올릴 수 없어 GitHub에서 배포합니다.'];
-  L.en.copy = ['Copy address', 'Copied ✓', 'Could not copy']; L.ko.copy = ['주소 복사', '복사됨 ✓', '복사 실패']; L.zh.copy = ['复制地址', '已复制 ✓', '复制失败'];
+  L.en.copy = ['Copy address', 'Copied ✓', 'Could not copy']; L.ru.copy = ['Копировать адрес', 'Скопировано ✓', 'Не удалось скопировать']; L.ko.copy = ['주소 복사', '복사됨 ✓', '복사 실패']; L.zh.copy = ['复制地址', '已复制 ✓', '复制失败'];
   L.zh.gh = ['应用版 · GitHub（免费）', '播放/暂停/上一首/下一首按钮可以实际使用，并直接采集电脑的声音。创意工坊不允许应用程序壁纸，因此发布在 GitHub。'];
 
   var lang = L[C.lang()] ? C.lang() : 'en', T = L[lang];
@@ -796,8 +839,8 @@ window.CosmoSettings = (function () {
   }
   function coverRow() {
     var r = el('div', 'st-row'), seg = el('div', 'st-seg');
-    r.appendChild(el('span', 'st-lab', { en: 'Wallpaper on', ko: '배경 범위', zh: '壁纸范围' }[lang]));
-    [['one', { en: 'This display', ko: '이 화면만', zh: '仅此显示器' }], ['all', { en: 'All displays', ko: '모든 화면', zh: '所有显示器' }]].forEach(function (o) {
+    r.appendChild(el('span', 'st-lab', { en: 'Wallpaper on', ru: 'Отображать обои на', ko: '배경 범위', zh: '壁纸范围' }[lang]));
+    [['one', { en: 'This display', ru: 'Этом мониторе', ko: '이 화면만', zh: '仅此显示器' }], ['all', { en: 'All displays', ru: 'Всех мониторах', ko: '모든 화면', zh: '所有显示器' }]].forEach(function (o) {
       var b = el('button', o[0] === cover ? 'on' : '', o[1][lang]);
       b.type = 'button';
       b.onclick = function () { chooseCover(o[0]); };
@@ -822,10 +865,10 @@ window.CosmoSettings = (function () {
     renderPage();
     if (isOpen) place(true);
   }
-  function displayRow() {
+    function displayRow() {
     var r = el('div', 'st-row'), seg = el('div', 'st-seg');
     // The row names the chosen display's size; the buttons are just numbers, so three or four fit on one line.
-    r.appendChild(el('span', 'st-lab', { en: 'Display', ko: '화면', zh: '显示器' }[lang] + (selected ? '  ·  ' + selected.w + '×' + selected.h : '')));
+    r.appendChild(el('span', 'st-lab', { en: 'Display', ru: 'Монитор', ko: '화면', zh: '显示器' }[lang] + (selected ? '  ·  ' + selected.w + '×' + selected.h : '')));
     displays.screens.forEach(function (s, i) {
       var b = el('button', s === selected ? 'on' : '', String(i + 1) + (s.primary ? ' ★' : ''));
       b.type = 'button';
