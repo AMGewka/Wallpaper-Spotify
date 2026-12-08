@@ -651,7 +651,7 @@
   }
   setDateLocale(navigator.language);
 
-  /* Language of the few words on screen and of the date: 'auto' | 'en' | 'ko' | 'zh'. */
+  /* Language of the few words on screen and of the date: 'auto' | 'en' | 'ru' | 'ko' | 'zh'. */
   function setLanguage(l) {
     var lang = resolveLang(l);
     T = STRINGS[lang];
