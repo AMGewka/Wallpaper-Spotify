@@ -85,7 +85,7 @@ window.CosmoSettings = (function () {
     clockfont: { t: 'c', d: 'default', o: ['default', 'rounded', 'condensed', 'mono', 'serif'], need: 'showclock' },
     clockglass: { t: 'b', d: false, need: 'showclock' },
 
-    language: { t: 'c', d: 'auto', o: ['auto', 'en', 'ko', 'zh'] },
+    language: { t: 'c', d: 'auto', o: ['auto', 'en', 'ru', 'ko', 'zh'] },
     trackinfo: { t: 'b', d: true },
     hdcover: { t: 'b', d: true, need: 'trackinfo' },
     fpslimit: { t: 'c', d: '0', o: ['0', '60', '30'] },
@@ -149,7 +149,7 @@ window.CosmoSettings = (function () {
         'spectrumstyle:bars': 'Bars', 'spectrumstyle:mirror': 'Mirror', 'spectrumstyle:wave': 'Wave', 'spectrumstyle:dots': 'Dots',
         'analyzerlayout:full': 'Full', 'analyzerlayout:simple': 'Simple', 'analyzerlayout:spectrum': 'Spectrum',
         'clockfont:default': 'Thin', 'clockfont:rounded': 'Bold', 'clockfont:condensed': 'Narrow', 'clockfont:mono': 'Mono', 'clockfont:serif': 'Serif',
-        'language:auto': 'Auto', 'language:en': 'English', 'language:ko': '한국어', 'language:zh': '中文',
+        'language:auto': 'Auto', 'language:en': 'English', 'language:ru': 'Русский', 'language:ko': '한국어', 'language:zh': '中文',
         'fpslimit:0': 'No limit', 'fpslimit:60': '60', 'fpslimit:30': '30'
       },
       note: {
@@ -225,7 +225,7 @@ window.CosmoSettings = (function () {
         'spectrumstyle:bars': '막대', 'spectrumstyle:mirror': '대칭', 'spectrumstyle:wave': '물결', 'spectrumstyle:dots': '점',
         'analyzerlayout:full': '전체', 'analyzerlayout:simple': '간단', 'analyzerlayout:spectrum': '스펙트럼',
         'clockfont:default': '얇게', 'clockfont:rounded': '굵게', 'clockfont:condensed': '좁게', 'clockfont:mono': '고정폭', 'clockfont:serif': '세리프',
-        'language:auto': '자동', 'language:en': 'English', 'language:ko': '한국어', 'language:zh': '中文',
+        'language:auto': '자동', 'language:en': 'English', 'language:ru': 'Русский', 'language:ko': '한국어', 'language:zh': '中文',
         'fpslimit:0': '제한 없음', 'fpslimit:60': '60', 'fpslimit:30': '30'
       },
       note: {
@@ -263,7 +263,7 @@ window.CosmoSettings = (function () {
         'spectrumstyle:bars': '柱状', 'spectrumstyle:mirror': '对称', 'spectrumstyle:wave': '波形', 'spectrumstyle:dots': '圆点',
         'analyzerlayout:full': '完整', 'analyzerlayout:simple': '简洁', 'analyzerlayout:spectrum': '频谱',
         'clockfont:default': '细体', 'clockfont:rounded': '粗体', 'clockfont:condensed': '窄体', 'clockfont:mono': '等宽', 'clockfont:serif': '衬线',
-        'language:auto': '自动', 'language:en': 'English', 'language:ko': '한국어', 'language:zh': '中文',
+        'language:auto': '自动', 'language:en': 'English', 'language:ru': 'Русский', 'language:ko': '한국어', 'language:zh': '中文',
         'fpslimit:0': '不限制', 'fpslimit:60': '60', 'fpslimit:30': '30'
       },
       note: {
