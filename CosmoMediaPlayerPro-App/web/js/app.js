@@ -410,10 +410,13 @@
     sizeLyricsPanel(b, gap, area.bottom);
   }
 
-  /* The lyrics panel is taller than the card (about two and a half cards), down to the screen's
-     edge at most, and it stops above the clock when the clock is below it. */
+  /* The lyrics panel reaches from the card's top to the analyzer's bottom (about two and a half
+     cards when the analyzer is hidden), down to the screen's edge at most, and it stops above
+     the clock when the clock is below it. */
   function sizeLyricsPanel(b, gap, bottom) {
-    var end = Math.min(b.top + b.height * 2.6, bottom - gap);
+    var an = $('analyzer').getBoundingClientRect();
+    var end = an.height > 0 && an.top >= b.bottom && !body.classList.contains('hide-analyzer') ? an.bottom : b.top + b.height * 2.6;
+    end = Math.min(end, bottom - gap);
     var lr = lyEl.getBoundingClientRect(), ck = $('clock').getBoundingClientRect();
     if (ck.width && ck.height && ck.top > b.bottom && ck.left < lr.right && ck.right > lr.left) end = Math.min(end, ck.top - gap);
     lyEl.style.height = Math.round(Math.max(b.height, end - b.top)) + 'px';
