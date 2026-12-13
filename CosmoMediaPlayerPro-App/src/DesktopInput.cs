@@ -61,9 +61,20 @@ namespace CosmoPlayer
                 if (code >= 0)
                 {
                     int msg = wParam.ToInt32();
-                    if (msg == 0x200 || msg == 0x201 || msg == 0x202)
+                    if (msg == 0x200 || msg == 0x201 || msg == 0x202 || msg == 0x20A)
                     {
                         var pt = (POINT)Marshal.PtrToStructure(lParam, typeof(POINT));
+                        // The wheel: over one of the wallpaper's panels it scrolls the panel instead.
+                        if (msg == 0x20A)
+                        {
+                            if (OverDesktop(pt, out double wx, out double wy) && OnControl(wx, wy))
+                            {
+                                int delta = Marshal.ReadInt32(lParam, 8) >> 16;   // MSLLHOOKSTRUCT.mouseData, high word
+                                report(wx, wy, "wheel:" + delta);
+                                return new IntPtr(1);
+                            }
+                            return CallNextHookEx(hook, code, wParam, lParam);
+                        }
                         // A press on one of the wallpaper's controls is ours alone: without this
                         // the desktop underneath would also select icons or start a selection box.
                         if (Handle(msg, pt)) return new IntPtr(1);

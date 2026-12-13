@@ -18,6 +18,10 @@ A media player wallpaper for Windows with **working media buttons**.
 
 The web edition of the same wallpaper (no media buttons) is on the Steam Workshop and runs inside Wallpaper Engine: <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
+## New in 1.4.7
+
+- **Full lyrics panel.** When synced lyrics are found, a lyrics button (≡) appears on the card next to the *i*. It opens the whole song beside the card; the line being sung lights up. Scroll with the mouse wheel or the scrollbar; *Follow* keeps the current line in view.
+
 ## New in 1.4.6
 
 - **Lyrics position X.** Settings → Lyrics → *Position X* moves the lyrics left or right.

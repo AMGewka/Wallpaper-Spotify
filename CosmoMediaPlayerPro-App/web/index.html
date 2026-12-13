@@ -39,6 +39,7 @@
         </div>
 
         <div class="info-btn" id="infoBtn"><span>i</span></div>
+        <div class="ly-btn" id="lyBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
         <div class="gear-btn" id="gearBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3.22 3.22"/><circle cx="12" cy="12" r="5.3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>
 
         <div class="info">
@@ -73,6 +74,19 @@
           <div class="ip-head"><span id="ipTitle">Track info</span><span class="ip-badge" id="ipExplicit">E</span></div>
           <dl class="ip-list" id="ipList"></dl>
           <div class="ip-note" id="ipNote"></div>
+        </div>
+      </div>
+
+      <div id="lyPanel" class="infopanel lypanel">
+        <div class="ambient"></div>
+        <div class="glass"></div>
+        <div class="ip-body">
+          <div class="ip-head"><span id="lpTitle">Lyrics</span><button class="lp-follow" id="lpFollow" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M6 20h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lpFollowLabel">Follow</span></button></div>
+          <div class="lp-wrap">
+            <div class="lp-view"><div class="lp-list" id="lpList"></div></div>
+            <div class="lp-bar" id="lpBar"><i id="lpThumb"></i></div>
+          </div>
+          <div class="ip-note" id="lpNote"></div>
         </div>
       </div>
 

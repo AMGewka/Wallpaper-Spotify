@@ -34,6 +34,13 @@ body.compact .gear-btn { top: calc(1 * var(--u)); right: calc(1.1 * var(--u)); }
 /* The "i" moves one place to the left when the gear is there. */
 body:not(.no-gear) .info-btn { right: calc(2.85 * var(--u)); }
 body.compact:not(.no-gear) .info-btn { right: calc(2.6 * var(--u)); }
+/* The lyrics button: one place further left again while the "i" is showing. */
+body:not(.no-gear) .ly-btn,
+.info-btn.ready ~ .ly-btn, .info-btn.loading ~ .ly-btn { right: calc(2.85 * var(--u)); }
+body:not(.no-gear) .info-btn.ready ~ .ly-btn, body:not(.no-gear) .info-btn.loading ~ .ly-btn { right: calc(4.35 * var(--u)); }
+body.compact:not(.no-gear) .ly-btn,
+body.compact .info-btn.ready ~ .ly-btn, body.compact .info-btn.loading ~ .ly-btn { right: calc(2.6 * var(--u)); }
+body.compact:not(.no-gear) .info-btn.ready ~ .ly-btn, body.compact:not(.no-gear) .info-btn.loading ~ .ly-btn { right: calc(4.1 * var(--u)); }
 /* The settings and the track info share the place beside the card. */
 body.settings-open .rig .infopanel { opacity: 0; }
 body.hide-date #clockDate { display: none; }

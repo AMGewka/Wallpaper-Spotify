@@ -10,6 +10,16 @@ window.Lyrics = (function () {
   var box = document.getElementById('lyrics');
   var curEl = document.getElementById('lyCur');
   var nextEl = document.getElementById('lyNext');
+  // The whole song in a panel beside the card, the current line lit (opened from the card).
+  var listEl = document.getElementById('lpList');
+  var viewEl = listEl.parentNode;
+  var followBtn = document.getElementById('lpFollow');
+  var rows = [], rowCur = null;
+  // Follow: keep the current line in view. Off by default; scrolling by hand turns it off.
+  var follow = false;
+  try { follow = localStorage.getItem('cosmo.lyricsFollow') === '1'; } catch (e) { }
+  var state = 'off';         // off | idle | loading | found | none
+  var onState = function () {};
 
   var enabled = true;
   var offset = 0;            // seconds; positive = lyrics appear earlier
@@ -88,10 +98,97 @@ window.Lyrics = (function () {
     });
   }
 
+  function setState(s) { if (s !== state) { state = s; onState(s); } }
+
+  function buildList() {
+    listEl.textContent = '';
+    rows = []; rowCur = null;
+    viewEl.scrollTop = 0;
+    if (typeof updateThumb === 'function') updateThumb();
+    (lines || []).forEach(function (ln) {
+      var el = document.createElement('div');
+      el.className = ln.text ? 'lp-line' : 'lp-line lp-gap';
+      el.textContent = ln.text || '\u266a';
+      listEl.appendChild(el);
+      rows.push(el);
+    });
+  }
+
+  /* Light line i (the karaoke sweep runs over it); the list moves only while following. */
+  function markRow(i) {
+    if (rowCur) { rowCur.classList.remove('cur'); rowCur.style.removeProperty('--p'); }
+    rowCur = i >= 0 ? rows[i] || null : null;
+    if (rowCur) rowCur.classList.add('cur');
+    if (follow) place(true);
+  }
+  /* Bring the current line to a little above the middle of the panel. */
+  function place(smooth) {
+    var h = viewEl.clientHeight;
+    if (!h || !rowCur) return;
+    var y = rowCur.offsetTop + rowCur.offsetHeight / 2 - h * 0.42;
+    if (smooth && viewEl.scrollTo) viewEl.scrollTo({ top: y, behavior: 'smooth' });
+    else viewEl.scrollTop = y;
+  }
+  function setFollow(on) {
+    follow = !!on;
+    followBtn.classList.toggle('on', follow);
+    try { localStorage.setItem('cosmo.lyricsFollow', follow ? '1' : '0'); } catch (e) { }
+    if (follow) place(true);
+  }
+  followBtn.classList.toggle('on', follow);
+  followBtn.addEventListener('click', function () { setFollow(!follow); });
+
+  /* Scrolling by hand: the wheel (forwarded by the host on the desktop) or the scrollbar.
+     Both are done here: forwarded events do not scroll anything by themselves, and a
+     native scrollbar cannot be dragged with them. */
+  var barEl = document.getElementById('lpBar'), thumbEl = document.getElementById('lpThumb');
+  function thumbBox() {
+    var range = viewEl.scrollHeight - viewEl.clientHeight, track = barEl.clientHeight;
+    var h = range > 0 ? Math.max(track * viewEl.clientHeight / viewEl.scrollHeight, Math.min(36, track)) : track;
+    return { range: range, track: track, h: h, top: range > 0 ? viewEl.scrollTop / range * (track - h) : 0 };
+  }
+  function updateThumb() {
+    var t = thumbBox();
+    barEl.classList.toggle('none', t.range <= 1);
+    thumbEl.style.height = Math.round(t.h) + 'px';
+    thumbEl.style.transform = 'translateY(' + Math.round(t.top) + 'px)';
+  }
+  viewEl.addEventListener('scroll', updateThumb);
+  if (window.ResizeObserver) new ResizeObserver(updateThumb).observe(viewEl);
+  function scrollBy(dy) {
+    viewEl.scrollTop += dy;
+    if (follow) setFollow(false);
+  }
+  viewEl.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    scrollBy(e.deltaY * (e.deltaMode === 1 ? 30 : 0.6));
+  }, { passive: false });
+  // Drag the thumb; a press on the track first brings the thumb's middle to the pointer.
+  var drag = null;
+  barEl.addEventListener('mousedown', function (e) {
+    var t = thumbBox();
+    if (t.range <= 0) return;
+    var y = e.clientY - barEl.getBoundingClientRect().top;
+    if (y < t.top || y > t.top + t.h) {
+      viewEl.scrollTop = Math.max(0, Math.min(t.track - t.h, y - t.h / 2)) / (t.track - t.h) * t.range;
+      t = thumbBox();
+    }
+    drag = { y: e.clientY, top: viewEl.scrollTop, k: t.range / Math.max(1, t.track - t.h) };
+    barEl.classList.add('drag');
+    if (follow) setFollow(false);
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (drag) viewEl.scrollTop = drag.top + (e.clientY - drag.y) * drag.k;
+  });
+  document.addEventListener('mouseup', function () { drag = null; barEl.classList.remove('drag'); });
+
   function apply(found) {
     lines = found || null;
     idx = -2;
+    buildList();
     if (!lines) hide();
+    setState(lines ? 'found' : enabled && key ? 'none' : enabled ? 'idle' : 'off');
   }
 
   function hide() {
@@ -103,7 +200,9 @@ window.Lyrics = (function () {
     reqId++;
     lines = null;
     idx = -2;
+    buildList();
     hide();
+    setState(enabled ? 'idle' : 'off');
   }
 
   function setTrack(title, artist) {
@@ -114,6 +213,7 @@ window.Lyrics = (function () {
     if (!enabled || !title) return;
     if (cache.hasOwnProperty(k)) { apply(cache[k]); return; }
     var myReq = reqId;
+    setState('loading');
     // Short delay: skips tracks the user flips past and lets the duration arrive first.
     timer = setTimeout(function () { lookup(title, artist, myReq, k); }, 900);
   }
@@ -149,7 +249,7 @@ window.Lyrics = (function () {
     var i = idx < -1 ? -1 : idx;
     if (i >= 0 && lines[i].t > t) i = -1;                 // seek backwards
     while (i + 1 < lines.length && lines[i + 1].t <= t) i++;
-    if (i !== idx) { idx = i; show(i); }
+    if (i !== idx) { idx = i; show(i); markRow(i); }
 
     if (i >= 0 && lines[i].text && !curEl.classList.contains('swap')) {
       var end = i + 1 < lines.length ? lines[i + 1].t : lines[i].t + 5;
@@ -157,6 +257,7 @@ window.Lyrics = (function () {
       var span = Math.min(end - lines[i].t, Math.max(2.5, lines[i].text.length * 0.22));
       var p = Math.max(0, Math.min(1, (t - lines[i].t) / (span * 0.92)));
       curEl.style.setProperty('--p', (p * 103 - 3).toFixed(1) + '%');
+      if (rowCur) rowCur.style.setProperty('--p', (p * 103 - 3).toFixed(1) + '%');
     }
     // Past the last line for a while: fade out.
     if (i === lines.length - 1 && t - lines[i].t > 12) hide();
@@ -175,6 +276,12 @@ window.Lyrics = (function () {
   return {
     setTrack: setTrack, setLines: setLines, frame: frame, setEnabled: setEnabled,
     setOffset: function (s) { offset = Number(s) || 0; },
-    init: function (o) { if (o && o.getDuration) getDuration = o.getDuration; }
+    state: function () { return state; },
+    place: function () { place(false); },
+    init: function (o) {
+      if (o && o.getDuration) getDuration = o.getDuration;
+      if (o && o.onState) onState = o.onState;
+      state = enabled ? 'idle' : 'off';
+    }
   };
 })();

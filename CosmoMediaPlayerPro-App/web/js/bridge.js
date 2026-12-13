@@ -84,7 +84,11 @@
     }
     var x = fx * window.innerWidth, y = fy * window.innerHeight;
     var el = document.elementFromPoint(x, y) || document.body;
-    var b = el.closest ? el.closest('button,[data-cmd],.st-track') : null;
+    if (type.indexOf('wheel:') === 0) {                     // Windows: +120 a notch away from the user
+      el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, deltaY: -parseInt(type.slice(6), 10) || 0 }));
+      return;
+    }
+    var b = el.closest ? el.closest('button,[data-cmd],.st-track,.lp-bar') : null;
     if (b && b.disabled) { b = null; el = document.body; }  // a disabled button takes no input
     fire(el, 'mousemove', x, y);
     if (type === 'move') { setHot(b, hot === b && b && b.classList.contains('press')); return; }
@@ -102,8 +106,9 @@
     var w = window.innerWidth, h = window.innerHeight, out = [];
     if (!w || !h) return;
     var panel = document.querySelector('#settings.open');
-    var list = Array.prototype.slice.call(document.querySelectorAll('[data-cmd]:not([disabled]),#infoBtn.ready,#gearBtn'));
+    var list = Array.prototype.slice.call(document.querySelectorAll('[data-cmd]:not([disabled]),#infoBtn.ready,#lyBtn.ready,#gearBtn'));
     if (panel) list.push(panel);
+    if (document.body.classList.contains('lyrics-open')) list.push(document.getElementById('lyPanel'));
     list.forEach(function (e) {
       var r = e.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) return;

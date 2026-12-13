@@ -22,21 +22,25 @@
           info: 'Track info', date: 'Released', genre: 'Genre', track: 'Track', type: 'Type', label: 'Label',
           feat: 'Featuring', isrc: 'ISRC', bpm: 'Ref. tempo', gain: 'ReplayGain',
           loading: 'Looking up…', notfound: 'Not found in the music catalogs', off: 'Online track info is off',
+          lyrics: 'Lyrics', lyfollow: 'Follow', lynone: 'No synced lyrics found for this track', lyoff: 'Karaoke lyrics are off',
           types: { album: 'Album', single: 'Single', ep: 'EP', compile: 'Compilation' } },
     ru: { playing: 'Сейчас играет', paused: 'На паузе', idle: 'Ожидание', nothing: 'Ничего не играет',
           info: 'Информация о треке', date: 'Дата выпуска', genre: 'Жанр', track: 'Трек', type: 'Тип', label: 'Лейбл',
           feat: 'При участии', isrc: 'ISRC', bpm: 'Справочный темп', gain: 'ReplayGain',
           loading: 'Поиск…', notfound: 'Не найдено в музыкальных каталогах', off: 'Поиск информации о треке в интернете отключён',
+          lyrics: 'Текст песни', lyfollow: 'Следовать', lynone: 'Синхронизированный текст не найден', lyoff: 'Текст песни отключён',
           types: { album: 'Альбом', single: 'Сингл', ep: 'Мини-альбом', compile: 'Сборник' } },
     ko: { playing: '재생 중', paused: '일시정지', idle: '대기 중', nothing: '재생 중인 음악이 없습니다',
           info: '곡 정보', date: '발매일', genre: '장르', track: '트랙', type: '형태', label: '레이블',
           feat: '참여', isrc: 'ISRC', bpm: '기준 템포', gain: '리플레이게인',
           loading: '찾는 중…', notfound: '음악 카탈로그에서 찾지 못했습니다', off: '온라인 곡 정보가 꺼져 있습니다',
+          lyrics: '가사', lyfollow: '따라가기', lynone: '이 곡의 싱크 가사를 찾지 못했습니다', lyoff: '노래방 가사가 꺼져 있습니다',
           types: { album: '앨범', single: '싱글', ep: 'EP', compile: '컴필레이션' } },
     zh: { playing: '正在播放', paused: '已暂停', idle: '空闲', nothing: '当前没有播放音乐',
           info: '曲目信息', date: '发行日期', genre: '流派', track: '曲目', type: '类型', label: '厂牌',
           feat: '参与', isrc: 'ISRC', bpm: '参考节拍', gain: '回放增益',
           loading: '查找中…', notfound: '未在音乐曲库中找到', off: '在线曲目信息已关闭',
+          lyrics: '歌词', lyfollow: '跟随', lynone: '未找到这首歌的同步歌词', lyoff: '卡拉OK歌词已关闭',
           types: { album: '专辑', single: '单曲', ep: 'EP', compile: '合辑' } }
   };
   /* 'auto' follows the system language; anything not listed falls back to English. */
@@ -281,6 +285,7 @@
       var css = 'url("' + src + '")';
       $('ambient').style.backgroundImage = css;
       $('ipAmbient').style.backgroundImage = css;   // the info panel wears the same cover glow
+      $('lyPanel').querySelector('.ambient').style.backgroundImage = css;
       $('vinylLabel').style.backgroundImage = css;
       player.classList.add('has-art');
       rawPalette = P.extract(img);
@@ -326,6 +331,18 @@
     btn.classList.toggle('ready', rows.length > 0);
   }
 
+  /* The lyrics panel: the "lines" button shows once synced lyrics are found. */
+  function renderLyricsPanel() {
+    var st = window.Lyrics.state();
+    $('lpTitle').textContent = T.lyrics;
+    $('lpFollowLabel').textContent = T.lyfollow;
+    $('lpNote').textContent = st === 'loading' ? T.loading : st === 'none' ? T.lynone : st === 'off' ? T.lyoff : '';
+    var btn = $('lyBtn');
+    btn.classList.toggle('loading', st === 'loading');
+    btn.classList.toggle('ready', st === 'found');
+    if (st === 'found' && body.classList.contains('lyrics-open')) window.Lyrics.place();
+  }
+
   function onTrackInfo(info, state) {
     media.info = info;
     media.infoState = state;
@@ -349,7 +366,14 @@
     return e.clientX >= b.left - pad && e.clientX <= b.right + pad && e.clientY >= b.top - pad && e.clientY <= b.bottom + pad;
   }
   // The two buttons sit side by side: each gets extra room on its outer sides only.
-  function overInfoBtn(e) { return infoBtn.classList.contains('ready') && !overGearBtn(e) && overBtn(infoBtn, e, 0.4); }
+  var lyBtn = $('lyBtn');
+  function lyReady() { return lyBtn.classList.contains('ready'); }
+  function overInfoBtn(e) { return infoBtn.classList.contains('ready') && !overGearBtn(e) && !(lyReady() && overBtn(lyBtn, e, 0)) && overBtn(infoBtn, e, 0.4); }
+  // The lyrics button sits left of the "i" (or in its place when there is no track info).
+  function overLyBtn(e) {
+    return lyReady() && !overGearBtn(e) && !(infoBtn.classList.contains('ready') && overBtn(infoBtn, e, 0)) && overBtn(lyBtn, e, 0.4);
+  }
+  function closePanels() { body.classList.remove('info-open'); body.classList.remove('lyrics-open'); }
   /* The settings button counts while the card is on screen (not hidden by the hide options). */
   function gearUsable() {
     if (PREVIEW || DIRECTOR || body.classList.contains('no-gear')) return false;
@@ -363,6 +387,8 @@
   window.addEventListener('mousemove', function (e) {
     var over = !PREVIEW && !!media.title && overInfoBtn(e);
     if (over !== infoBtn.classList.contains('hover')) infoBtn.classList.toggle('hover', over);
+    var overL = !PREVIEW && !!media.title && overLyBtn(e);
+    if (overL !== lyBtn.classList.contains('hover')) lyBtn.classList.toggle('hover', overL);
     var overG = overGearBtn(e);
     if (overG !== gearBtn.classList.contains('hover')) gearBtn.classList.toggle('hover', overG);
     // The buttons stay faint until the pointer is on the card.
@@ -370,17 +396,20 @@
     if (near !== player.classList.contains('pointed')) player.classList.toggle('pointed', near);
   });
   document.addEventListener('mouseleave', function () {
-    infoBtn.classList.remove('hover'); gearBtn.classList.remove('hover'); player.classList.remove('pointed');
+    infoBtn.classList.remove('hover'); lyBtn.classList.remove('hover'); gearBtn.classList.remove('hover'); player.classList.remove('pointed');
   });
 
-  var rigEl = $('rig'), infoEl = $('infoPanel');
+  var rigEl = $('rig'), infoEl = $('infoPanel'), lyEl = $('lyPanel');
   function placeInfo() {
     var b = player.getBoundingClientRect(), w = infoEl.offsetWidth, gap = b.height * 1.7 / 14;
     var area = $('stage').getBoundingClientRect();
     var left = b.right + gap + w > area.right && b.left - gap - w >= area.left;
     if ($('stage').classList.contains('display'))
-      infoEl.style.left = !left && b.right + gap + w > area.right ? (area.right - b.left - w) + 'px' : '';
+      infoEl.style.left = lyEl.style.left = !left && b.right + gap + w > area.right ? (area.right - b.left - w) + 'px' : '';
     if (left !== rigEl.classList.contains('info-left')) rigEl.classList.toggle('info-left', left);
+    // The lyrics panel is taller than the card (about two and a half cards), as far as the screen allows.
+    var lyH = Math.max(b.height, Math.min(b.height * 2.6, area.bottom - b.top - gap));
+    lyEl.style.height = Math.round(lyH) + 'px';
   }
 
   window.addEventListener('click', function (e) {
@@ -389,15 +418,18 @@
     if (sp && sp.owns(e)) return;                          // a click inside the settings panel is the panel's
     // The gear opens and closes the settings; they and the track info never show together.
     if (sp && overGearBtn(e)) {
-      body.classList.remove('info-open');
+      closePanels();
       sp.toggle();
       return;
     }
     if (sp && sp.isOpen()) sp.close();                     // a click anywhere else puts the settings away
     if (!media.title) return;
-    // The info panel opens from the "i" button only; once open, a click anywhere on the card closes it.
-    if (body.classList.contains('info-open')) { if (inPlayer(e)) body.classList.remove('info-open'); }
-    else if (overInfoBtn(e)) body.classList.add('info-open');
+    // The panels open from their buttons only (one at a time: they share the place beside the
+    // card); once one is open, a click anywhere else on the card closes it.
+    var infoOpen = body.classList.contains('info-open'), lyOpen = body.classList.contains('lyrics-open');
+    if (overLyBtn(e)) { closePanels(); if (!lyOpen) { body.classList.add('lyrics-open'); window.Lyrics.place(); } }
+    else if (overInfoBtn(e)) { closePanels(); if (!infoOpen) body.classList.add('info-open'); }
+    else if ((infoOpen || lyOpen) && inPlayer(e)) closePanels();
   });
 
   function onThumbnail(e) { setThumbnail((e && e.thumbnail) || ''); }
@@ -660,6 +692,7 @@
     renderStatus();
     if (!media.title) titleEl.textContent = T.nothing;
     renderInfoPanel();
+    renderLyricsPanel();
     curLang = lang;
     if (panel()) panel().setLang(lang);
   }
@@ -1022,7 +1055,8 @@
   if (!IN_WE && /[?&]char/.test(location.search)) window.wallpaperPropertyListener.applyUserProperties({ bgmode: { value: 'character' } });
 
   /* ───────── Boot ───────── */
-  window.Lyrics.init({ getDuration: function () { return media.dur; } });
+  window.Lyrics.init({ getDuration: function () { return media.dur; }, onState: renderLyricsPanel });
+  renderLyricsPanel();
   window.TrackInfo.init({ onInfo: onTrackInfo, getDuration: function () { return media.dur; } });
   titleEl.textContent = T.nothing;
   renderStatus();

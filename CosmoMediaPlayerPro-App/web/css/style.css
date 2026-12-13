@@ -749,6 +749,112 @@ body.info-open .rig .infopanel { opacity: 1; transform: none; }
 body.info-open .player.is-idle ~ .infopanel,
 body.hide-paused .player.is-paused ~ .infopanel { opacity: 0; }
 body.compact .infopanel { height: calc(10 * var(--u)); }
+/* The lyrics panel takes the same place; only one of the two is open at a time. */
+body.info-open .rig .lypanel { opacity: 0; }
+body.lyrics-open .rig .lypanel { opacity: 1; transform: none; }
+body.lyrics-open .player.is-idle ~ .lypanel,
+body.hide-paused .player.is-paused ~ .lypanel { opacity: 0; }
+.lypanel { pointer-events: none; }
+body.lyrics-open .rig .lypanel { pointer-events: auto; }
+.lp-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.lp-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  /* Lines fade out at the top and bottom edges. */
+  -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 92%, transparent);
+  mask-image: linear-gradient(transparent, #000 5%, #000 92%, transparent);
+}
+.lp-view::-webkit-scrollbar { display: none; }
+/* Own scrollbar (see lyrics.js): a wide strip to grab, a slim thumb inside it. */
+.lp-bar { position: relative; flex: none; width: calc(1 * var(--u)); margin-right: calc(-.6 * var(--u)); cursor: pointer; }
+.lp-bar.none { visibility: hidden; }
+.lp-bar i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(.28 * var(--u));
+  margin-left: calc(-.14 * var(--u));
+  border-radius: 99px;
+  background: rgba(var(--fg), .25);
+  transition: background-color .2s ease, width .2s ease, margin-left .2s ease;
+}
+.lp-bar:hover i, .lp-bar.hover i, .lp-bar.drag i { width: calc(.42 * var(--u)); margin-left: calc(-.21 * var(--u)); background: rgba(var(--fg), .5); }
+.lp-list { padding: calc(1 * var(--u)) 0 calc(4 * var(--u)); user-select: none; }
+.lp-line {
+  padding: calc(.24 * var(--u)) 0;
+  font-size: calc(.78 * var(--u));
+  font-weight: 600;
+  line-height: 1.32;
+  color: rgba(var(--fg), .55);
+}
+.lp-gap { color: rgba(var(--fg), .3); }
+/* The current line: the karaoke sweep lights the words as they are sung. Same size as the
+   others, so nothing moves while reading. */
+.lp-line.cur {
+  --p: 0%;
+  color: transparent;
+  background: linear-gradient(90deg, rgb(var(--fg)) var(--p), rgba(var(--fg), .55) calc(var(--p) + 3%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  filter: drop-shadow(0 0 calc(.5 * var(--u)) rgba(var(--accent), .45));
+}
+.lp-line.cur.lp-gap { color: rgb(var(--accent)); background: none; filter: none; }
+.lp-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(.25 * var(--u));
+  padding: calc(.18 * var(--u)) calc(.5 * var(--u)) calc(.18 * var(--u)) calc(.35 * var(--u));
+  border: 0;
+  border-radius: 99px;
+  font: inherit;
+  font-size: calc(.42 * var(--u));
+  letter-spacing: .12em;
+  color: rgba(var(--fg), .55);
+  background: rgba(var(--fg), .08);
+  box-shadow: inset 0 0 0 1px rgba(var(--fg), .18);
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.lp-follow svg { width: calc(.62 * var(--u)); height: calc(.62 * var(--u)); display: block; }
+.lp-follow.hover, .lp-follow:hover { color: rgb(var(--fg)); box-shadow: inset 0 0 0 1px rgb(var(--accent)); }
+.lp-follow.on { color: rgb(var(--glass)); background: rgb(var(--accent)); box-shadow: none; }
+.lypanel .ip-note:empty { display: none; }
+
+/* ───────── Lyrics button (card corner, left of the "i") ───────── */
+.ly-btn {
+  position: absolute;
+  top: calc(1.15 * var(--u));
+  right: calc(1.35 * var(--u));
+  width: calc(1.05 * var(--u));
+  height: calc(1.05 * var(--u));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: rgba(var(--fg), .75);
+  opacity: 0;
+  transform: scale(.6);
+  pointer-events: none;
+  transition: opacity .5s ease, transform .22s cubic-bezier(.2, .8, .2, 1), background-color .22s ease, box-shadow .22s ease, color .22s ease, right .3s ease;
+}
+.ly-btn svg { width: 58%; height: 58%; display: block; }
+.ly-btn.ready { opacity: 1; transform: none; background: rgba(var(--fg), .08); box-shadow: inset 0 0 0 1px rgba(var(--fg), .22); }
+.ly-btn.ready.hover {
+  transform: scale(1.22);
+  color: rgb(var(--fg));
+  background: rgba(var(--fg), .2);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--accent)), 0 0 calc(.9 * var(--u)) rgba(var(--accent), .55);
+}
+body.lyrics-open .ly-btn.ready { color: rgb(var(--glass)); background: rgb(var(--accent)); box-shadow: none; }
+body.lyrics-open .ly-btn.ready.hover { filter: brightness(1.2); }
+.player.is-idle .ly-btn { opacity: 0; }
+body.compact .ly-btn { top: calc(1 * var(--u)); right: calc(1.1 * var(--u)); }
 
 .ip-body {
   position: relative;
