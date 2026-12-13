@@ -407,9 +407,16 @@
     if ($('stage').classList.contains('display'))
       infoEl.style.left = lyEl.style.left = !left && b.right + gap + w > area.right ? (area.right - b.left - w) + 'px' : '';
     if (left !== rigEl.classList.contains('info-left')) rigEl.classList.toggle('info-left', left);
-    // The lyrics panel is taller than the card (about two and a half cards), as far as the screen allows.
-    var lyH = Math.max(b.height, Math.min(b.height * 2.6, area.bottom - b.top - gap));
-    lyEl.style.height = Math.round(lyH) + 'px';
+    sizeLyricsPanel(b, gap, area.bottom);
+  }
+
+  /* The lyrics panel is taller than the card (about two and a half cards), down to the screen's
+     edge at most, and it stops above the clock when the clock is below it. */
+  function sizeLyricsPanel(b, gap, bottom) {
+    var end = Math.min(b.top + b.height * 2.6, bottom - gap);
+    var lr = lyEl.getBoundingClientRect(), ck = $('clock').getBoundingClientRect();
+    if (ck.width && ck.height && ck.top > b.bottom && ck.left < lr.right && ck.right > lr.left) end = Math.min(end, ck.top - gap);
+    lyEl.style.height = Math.round(Math.max(b.height, end - b.top)) + 'px';
   }
 
   window.addEventListener('click', function (e) {
