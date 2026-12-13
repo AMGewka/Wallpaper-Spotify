@@ -18,6 +18,10 @@ A media player wallpaper for Windows with **working media buttons**.
 
 The web edition of the same wallpaper (no media buttons) is on the Steam Workshop and runs inside Wallpaper Engine: <https://steamcommunity.com/sharedfiles/filedetails/?id=3839614863>
 
+## New in 1.4.6
+
+- **Lyrics position X.** Settings → Lyrics → *Position X* moves the lyrics left or right.
+
 ## New in 1.4.5
 
 - **No background (widget).** Settings → Background → *No background (widget)*: only the player, analyzer, lyrics and clock are shown, over whatever is beneath (your desktop picture or a Wallpaper Engine wallpaper).

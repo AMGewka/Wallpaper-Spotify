@@ -788,6 +788,7 @@
         window.Lyrics.setEnabled(ly);
       }
       if (p.lyricsoffset) window.Lyrics.setOffset(num(p.lyricsoffset, 0));
+      if (p.lyricsx) $('lyrics').style.setProperty('--lx', String(num(p.lyricsx, 50)));
       if (p.lyricsy) $('lyrics').style.setProperty('--ly', String(num(p.lyricsy, 84)));
       if (p.lyricssize) $('lyrics').style.setProperty('--ls', String(num(p.lyricssize, 100) / 100));
 

@@ -520,11 +520,13 @@ body.hide-idle .player.is-idle ~ .analyzer { opacity: 0; }
   --ls: 1;
   --halo: 255, 255, 255;
   position: fixed;
-  left: 50%;
+  /* --lx: 0 = against the left edge, 50 = centred, 100 = against the right edge.
+     The box is as wide as its longest line, so the anchor point stays put as lines change. */
+  left: calc(4% + 92% * var(--lx, 50) / 100);
   top: calc(var(--ly, 84) * 1%);
-  transform: translate(-50%, -50%);
-  width: calc(72 * var(--b));
-  max-width: 88vw;
+  transform: translate(calc(var(--lx, 50) * -1%), -50%);
+  width: max-content;
+  max-width: min(72 * var(--b), 88vw);
   text-align: center;
   pointer-events: none;
   opacity: 0;

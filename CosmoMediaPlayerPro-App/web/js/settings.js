@@ -74,6 +74,7 @@ window.CosmoSettings = (function () {
 
     lyrics: { t: 'b', d: true },
     lyricssize: { t: 's', d: 100, min: 50, max: 200, step: 5, u: '%', need: 'lyrics' },
+    lyricsx: { t: 's', d: 50, min: 0, max: 100, step: 1, u: '%', need: 'lyrics' },
     lyricsy: { t: 's', d: 84, min: 0, max: 100, step: 1, u: '%', need: 'lyrics' },
     lyricsoffset: { t: 's', d: 0, min: -5, max: 5, step: 0.1, u: 's', signed: true, need: 'lyrics' },
 
@@ -104,7 +105,7 @@ window.CosmoSettings = (function () {
     { id: 'char', rows: ['character', 'charwind', 'charnod', 'charlight', 'charblink', 'chareq', '#char'] },
     { id: 'player', rows: ['playerscale', 'playerx', 'playery', 'playerstyle', 'showvinyl', 'showtimeline', 'glassblur', 'glassopacity', 'hideidle', 'hidepaused'] },
     { id: 'audio', rows: ['showspectrum', 'spectrumstyle', 'analyzer', 'analyzerlayout', 'audioreact', 'autogain'] },
-    { id: 'lyrics', rows: ['lyrics', 'lyricssize', 'lyricsy', 'lyricsoffset', '#lyrics'] },
+    { id: 'lyrics', rows: ['lyrics', 'lyricssize', 'lyricsx', 'lyricsy', 'lyricsoffset', '#lyrics'] },
     { id: 'clock', rows: ['showclock', 'clock24h', 'clockdate', 'clocksize', 'clockx', 'clocky', 'clockfont', 'clockglass'] },
     { id: 'general', rows: ['language', 'trackinfo', 'hdcover', 'fpslimit', 'uiscale', '#general', '#github'] }
   ];
@@ -136,7 +137,7 @@ window.CosmoSettings = (function () {
         playerscale: 'Size', playerx: 'Position X', playery: 'Position Y', playerstyle: 'Shape', showvinyl: 'Vinyl disc', showtimeline: 'Progress bar',
         glassblur: 'Glass blur', glassopacity: 'Glass opacity', hideidle: 'Hide when nothing plays', hidepaused: 'Hide while paused',
         showspectrum: 'Spectrum on the card', spectrumstyle: 'Spectrum style', analyzer: 'Analyzer panel', analyzerlayout: 'Panel layout', audioreact: 'Audio reactivity', autogain: 'Auto gain',
-        lyrics: 'Karaoke lyrics', lyricssize: 'Size', lyricsy: 'Position Y', lyricsoffset: 'Timing',
+        lyrics: 'Karaoke lyrics', lyricssize: 'Size', lyricsx: 'Position X', lyricsy: 'Position Y', lyricsoffset: 'Timing',
         showclock: 'Show clock', clock24h: '24-hour clock', clockdate: 'Date', clocksize: 'Size', clockx: 'Position X', clocky: 'Position Y', clockfont: 'Font', clockglass: 'Glass box',
         language: 'Language', trackinfo: 'Online track info', hdcover: 'HD cover', fpslimit: 'Frame rate', uiscale: 'Settings size'
       },
@@ -174,7 +175,7 @@ window.CosmoSettings = (function () {
         playerscale: 'Размер', playerx: 'Положение по X', playery: 'Положение по Y', playerstyle: 'Форма', showvinyl: 'Виниловая пластинка', showtimeline: 'Полоса прогресса',
         glassblur: 'Размытие стекла', glassopacity: 'Плотность стекла', hideidle: 'Скрывать при отсутствии музыки', hidepaused: 'Скрывать при паузе',
         showspectrum: 'Спектр на карточке', spectrumstyle: 'Стиль спектра', analyzer: 'Панель анализатора', analyzerlayout: 'Вид панели', audioreact: 'Реакция на звук', autogain: 'Автоусиление',
-        lyrics: 'Текст песни в режиме караоке', lyricssize: 'Размер', lyricsy: 'Положение по Y', lyricsoffset: 'Сдвиг по времени',
+        lyrics: 'Текст песни в режиме караоке', lyricssize: 'Размер', lyricsx: 'Положение по X', lyricsy: 'Положение по Y', lyricsoffset: 'Сдвиг по времени',
         showclock: 'Показывать часы', clock24h: '24-часовой формат', clockdate: 'Дата', clocksize: 'Размер', clockx: 'Положение по X', clocky: 'Положение по Y', clockfont: 'Шрифт', clockglass: 'Стеклянная подложка',
         language: 'Язык', trackinfo: 'Информация о треке из интернета', hdcover: 'Обложка высокого качества', fpslimit: 'Частота кадров', uiscale: 'Размер окна настроек'
       },
@@ -212,7 +213,7 @@ window.CosmoSettings = (function () {
         playerscale: '크기', playerx: '가로 위치', playery: '세로 위치', playerstyle: '모양', showvinyl: '바이닐 디스크', showtimeline: '진행 막대',
         glassblur: '유리 흐림', glassopacity: '유리 불투명도', hideidle: '음악 없으면 숨김', hidepaused: '일시정지 때도 숨김',
         showspectrum: '카드 스펙트럼', spectrumstyle: '스펙트럼 모양', analyzer: '분석 패널', analyzerlayout: '패널 구성', audioreact: '소리 반응', autogain: '자동 음량 보정',
-        lyrics: '노래방 가사', lyricssize: '크기', lyricsy: '세로 위치', lyricsoffset: '싱크 조정',
+        lyrics: '노래방 가사', lyricssize: '크기', lyricsx: '가로 위치', lyricsy: '세로 위치', lyricsoffset: '싱크 조정',
         showclock: '시계 표시', clock24h: '24시간제', clockdate: '날짜', clocksize: '크기', clockx: '가로 위치', clocky: '세로 위치', clockfont: '글꼴', clockglass: '유리 상자',
         language: '언어', trackinfo: '온라인 곡 정보', hdcover: '고화질 커버', fpslimit: '프레임 제한', uiscale: '설정창 크기'
       },
@@ -250,7 +251,7 @@ window.CosmoSettings = (function () {
         playerscale: '大小', playerx: '水平位置', playery: '垂直位置', playerstyle: '形状', showvinyl: '黑胶唱片', showtimeline: '进度条',
         glassblur: '玻璃模糊', glassopacity: '玻璃不透明度', hideidle: '无播放时隐藏', hidepaused: '暂停时也隐藏',
         showspectrum: '卡片频谱', spectrumstyle: '频谱样式', analyzer: '分析面板', analyzerlayout: '面板布局', audioreact: '音频响应', autogain: '自动增益',
-        lyrics: '卡拉OK歌词', lyricssize: '大小', lyricsy: '垂直位置', lyricsoffset: '时间偏移',
+        lyrics: '卡拉OK歌词', lyricssize: '大小', lyricsx: '水平位置', lyricsy: '垂直位置', lyricsoffset: '时间偏移',
         showclock: '显示时钟', clock24h: '24小时制', clockdate: '日期', clocksize: '大小', clockx: '水平位置', clocky: '垂直位置', clockfont: '字体', clockglass: '玻璃底框',
         language: '语言', trackinfo: '在线曲目信息', hdcover: '高清封面', fpslimit: '帧率限制', uiscale: '设置面板大小'
       },
