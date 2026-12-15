@@ -23,7 +23,7 @@ namespace CosmoPlayer
         private readonly Dictionary<string, Bitmap> frozen = new Dictionary<string, Bitmap>();
         private bool firstFrame = true;
         private static string RulesPath => Path.Combine(UserDir, "span-playback.txt");
-        /// <summary>A tray text in the Windows display language: English, Korean, Chinese or Spanish.</summary>
+        /// <summary>A tray text in the Windows display language: English, Korean, Chinese, Spanish or Russian.</summary>
         private static string LabelFor(string en, string ko, string zh, string es, string ru)
         {
             switch (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
@@ -82,7 +82,8 @@ namespace CosmoPlayer
                     "Cosmo is running as your wallpaper. Right-click this icon for the pause rules, to start it with Windows, or to exit.",
                     "Cosmo가 배경화면으로 실행 중입니다. 이 아이콘을 우클릭하면 일시정지 규칙, Windows 시작 시 실행, 종료가 있습니다.",
                     "Cosmo 正在作为壁纸运行。右键单击此图标可设置暂停规则、开机启动或退出。",
-                    "Cosmo se está ejecutando como fondo de pantalla. Haz clic derecho en este icono para las reglas de pausa, iniciar con Windows o salir."),
+                    "Cosmo se está ejecutando como fondo de pantalla. Haz clic derecho en este icono para las reglas de pausa, iniciar con Windows o salir.",
+                    "Cosmo запущен в качестве обоев рабочего стола. Нажмите правой кнопкой мыши на этот значок, чтобы настроить правила приостановки, включить автозапуск вместе с Windows или выйти из приложения."),
                     ToolTipIcon.Info);
             }
             catch (Exception ex) { Log.Write("first-run hint: " + ex.Message); }
