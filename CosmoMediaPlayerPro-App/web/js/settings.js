@@ -163,7 +163,7 @@ window.CosmoSettings = (function () {
       }
     },
     ru: {
-      title: 'Настройки', close: 'Закрыть', resetTab: 'Сбросить вкладку', resetAll: 'Сбросить всё', again: 'Нажмите ещё раз для сброса', reset: 'Восстановить по умолчанию',
+      title: 'Настройки', close: 'Закрыть', resetTab: 'Сбросить вкладку', resetAll: 'Сбросить всё', again: 'Нажмите ещё раз для сброса', reset: 'Сбросить параметр',
       tab: { bg: 'Фон', char: 'Персонаж', player: 'Плеер', audio: 'Анализатор', lyrics: 'Текст песни', clock: 'Часы', general: 'Общие' },
       sub: { style: 'Стиль', color: 'Цвета', fx: 'Эффекты', image: 'Изображение' },
       k: {
